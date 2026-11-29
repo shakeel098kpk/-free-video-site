@@ -8,63 +8,138 @@
   body { font-family: sans-serif; background:#101820; color:#fff; margin:0; padding:16px; }
   h1 { text-align:center; }
   .tabs { display:flex; gap:8px; justify-content:center; margin-bottom:16px; }
-  .tabs button { padding:8px 14px; border:0; border-radius:8px; background:#223; color:#fff; }
+  .tabs button { padding:10px 16px; border:0; border-radius:8px; background:#223; color:#fff; font-size:16px; }
   .tabs button.on { background:#2a7fff; }
-  .box { max-width:520px; margin:auto; }
-  textarea, select { width:100%; padding:10px; margin:8px 0; border-radius:8px; border:0; font-size:16px; }
+  .box { max-width:520px; margin:auto; display:none; }
+  .box.on { display:block; }
+  textarea, select, input[type=text] { width:100%; box-sizing:border-box; padding:10px; margin:8px 0; border-radius:8px; border:0; font-size:16px; }
   textarea { height:140px; }
-  .go { width:100%; padding:14px; font-size:18px; border:0; border-radius:10px; background:#18b26b; color:#fff; }
-  #msg { margin-top:14px; line-height:1.8; }
+  h3 { margin:16px 0 4px; font-size:16px; color:#ffd166; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chips label { background:#223; padding:8px 12px; border-radius:20px; font-size:15px; }
+  .chips input { margin-left:6px; }
+  .go { width:100%; padding:14px; margin-top:12px; font-size:18px; border:0; border-radius:10px; background:#18b26b; color:#fff; }
+  .msg { margin-top:14px; line-height:1.8; }
   a { color:#7fd1ff; }
 </style>
 </head>
 <body>
 <h1>Free-video</h1>
 <div class="tabs">
-  <button class="on" data-tab="video">ویڈیو بنائیں</button>
+  <button class="on" data-tab="yt">یوٹیوب ویڈیو</button>
+  <button data-tab="reel">فیس بک ریل</button>
 </div>
 
-<div class="box" id="tab-video">
-  <textarea id="topic" placeholder="ٹاپک یا کہانی یہاں لکھیں"></textarea>
-  <select id="mode">
+<div class="box on" id="yt">
+  <textarea id="yt-topic" placeholder="ٹاپک یا کہانی یہاں لکھیں"></textarea>
+  <select id="yt-mode">
     <option value="facts">معلومات</option>
     <option value="story">کہانی</option>
   </select>
-  <select id="lang">
+  <select id="yt-lang">
     <option value="ur">اردو</option>
     <option value="en">English</option>
   </select>
-  <button class="go" id="go">ویڈیو بنائیں</button>
-  <div id="msg"></div>
+  <button class="go" id="yt-go">ویڈیو بنائیں</button>
+  <div class="msg" id="yt-msg"></div>
+</div>
+
+<div class="box" id="reel">
+  <textarea id="rl-topic" placeholder="ریل کا موضوع لکھیں، مثلاً: بندر اور بلی کی دکان"></textarea>
+  <select id="rl-content">
+    <option value="joke">لطیفہ</option>
+    <option value="story">مزاحیہ کہانی</option>
+    <option value="banter">نوک جھونک</option>
+    <option value="moral">سبق آموز کہانی</option>
+    <option value="quiz">کوئز</option>
+  </select>
+  <select id="rl-duration">
+    <option value="15">۱۵ سیکنڈ</option>
+    <option value="30" selected>۳۰ سیکنڈ</option>
+    <option value="60">۶۰ سیکنڈ</option>
+  </select>
+  <select id="rl-lang">
+    <option value="ur">اردو</option>
+    <option value="en">English</option>
+  </select>
+  <h3>جانور کردار (کچھ نہ چنیں تو خود چنے جائیں گے)</h3>
+  <div class="chips" id="animals"></div>
+  <h3>انسان کردار (کچھ نہ چنیں تو خود چنے جائیں گے)</h3>
+  <div class="chips" id="humans"></div>
+  <input type="text" id="rl-channel" placeholder="پیج یا چینل کا نام (آخر میں فالو کی اپیل کے لیے)">
+  <button class="go" id="rl-go">ریل بنائیں</button>
+  <div class="msg" id="rl-msg"></div>
 </div>
 
 <script>
 const REPO = 'shakeel098kpk/Free-video';
-document.getElementById('go').onclick = async () => {
-  const msg = document.getElementById('msg');
-  const topic = document.getElementById('topic').value.trim();
-  if (!topic) { msg.textContent = 'پہلے ٹاپک لکھیں'; return; }
+const ANIMALS = [
+  ['bandar_bhola','بندر بھولا'], ['billi_chalaak','بلی چالاک'], ['sher_raja','شیر راجا'], ['gadha_chacha','گدھا چاچا'],
+  ['murgha_pappu','مرغا پپو'], ['haathi_moti','ہاتھی موٹی'], ['tota_mithu','طوطا مٹھو'], ['kachwa_sust','کچھوا سست']
+];
+const HUMANS = [
+  ['chaudhry_sahab','چوہدری صاحب'], ['bobby_bacha','بوبی بچہ'], ['gul_bibi','گل بی بی'], ['dadi_amma','دادی اماں'],
+  ['professor_sahab','پروفیسر صاحب'], ['munna_bhai','منا بھائی'], ['guriya_rani','گڑیا رانی'], ['dukaandar_chacha','دکاندار چاچا']
+];
+const $ = id => document.getElementById(id);
+
+function fillChips(boxId, list) {
+  $(boxId).innerHTML = list.map(([id, name]) =>
+    '<label><input type="checkbox" value="' + id + '">' + name + '</label>').join('');
+}
+fillChips('animals', ANIMALS);
+fillChips('humans', HUMANS);
+
+function picked(boxId) {
+  return [...$(boxId).querySelectorAll('input:checked')].map(x => x.value).join(',');
+}
+
+document.querySelectorAll('.tabs button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.box').forEach(x => x.classList.toggle('on', x.id === b.dataset.tab));
+  };
+});
+
+async function send(payload, msgId, waitText) {
+  const msg = $(msgId);
   msg.textContent = 'بھیج رہا ہوں...';
   try {
     const r = await fetch('/api/start', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        topic,
-        mode: document.getElementById('mode').value,
-        lang: document.getElementById('lang').value
-      })
+      body: JSON.stringify(payload)
     });
     const j = await r.json();
     if (j.ok) {
-      msg.innerHTML = 'ویڈیو بننا شروع ہو گئی۔ تقریباً دس سے پندرہ منٹ لگیں گے۔<br>' +
-        '<a target="_blank" href="https://github.com/' + REPO + '/releases">تیار ویڈیو یہاں ملے گی</a>';
+      msg.innerHTML = waitText + '<br><a target="_blank" href="https://github.com/' + REPO + '/releases">تیار ویڈیو یہاں ملے گی</a>';
     } else {
       msg.textContent = 'خرابی: ' + (j.detail || j.error || r.status);
     }
   } catch (e) {
     msg.textContent = 'رابطہ نہیں ہو سکا: ' + e;
   }
+}
+
+$('yt-go').onclick = () => {
+  const topic = $('yt-topic').value.trim();
+  if (!topic) { $('yt-msg').textContent = 'پہلے ٹاپک لکھیں'; return; }
+  send({ kind: 'youtube', topic, mode: $('yt-mode').value, lang: $('yt-lang').value },
+       'yt-msg', 'ویڈیو بننا شروع ہو گئی۔ تقریباً دس سے پندرہ منٹ لگیں گے۔');
+};
+
+$('rl-go').onclick = () => {
+  const topic = $('rl-topic').value.trim();
+  if (!topic) { $('rl-msg').textContent = 'پہلے موضوع لکھیں'; return; }
+  send({
+    kind: 'reel', topic,
+    lang: $('rl-lang').value,
+    content: $('rl-content').value,
+    duration: $('rl-duration').value,
+    animals: picked('animals'),
+    humans: picked('humans'),
+    channel: $('rl-channel').value.trim()
+  }, 'rl-msg', 'ریل بننا شروع ہو گئی۔ پہلی بار کرداروں کی تصویریں بننے میں زیادہ وقت لگے گا۔');
 };
 </script>
 </body>
