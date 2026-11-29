@@ -21,6 +21,13 @@
   .go { width:100%; padding:14px; margin-top:12px; font-size:18px; border:0; border-radius:10px; background:#18b26b; color:#fff; }
   .msg { margin-top:14px; line-height:1.8; }
   a { color:#7fd1ff; }
+  .microw { display:flex; gap:8px; margin:4px 0; }
+  .mic { flex:1; padding:12px; font-size:17px; border:0; border-radius:10px; background:#7a3cff; color:#fff; }
+  .mic.rec { background:#e0245e; animation: pulse 1s infinite; }
+  .mic:disabled { background:#444; color:#999; }
+  .clear { padding:12px 16px; font-size:16px; border:0; border-radius:10px; background:#334; color:#fff; }
+  .mst { font-size:14px; color:#9fb3c8; min-height:22px; line-height:1.6; }
+  @keyframes pulse { 0% { opacity:1; } 50% { opacity:.65; } 100% { opacity:1; } }
 </style>
 </head>
 <body>
@@ -31,7 +38,12 @@
 </div>
 
 <div class="box on" id="yt">
-  <textarea id="yt-topic" placeholder="ٹاپک یا کہانی یہاں لکھیں"></textarea>
+  <textarea id="yt-topic" placeholder="ٹاپک یا کہانی یہاں لکھیں، یا نیچے مائیک دبا کر بولیں"></textarea>
+  <div class="microw">
+    <button class="mic" id="yt-mic" type="button">🎤 بول کر بتائیں</button>
+    <button class="clear" id="yt-clear" type="button">صاف کریں</button>
+  </div>
+  <div class="mst" id="yt-mst"></div>
   <select id="yt-mode">
     <option value="facts">معلومات</option>
     <option value="story">کہانی</option>
@@ -45,7 +57,12 @@
 </div>
 
 <div class="box" id="reel">
-  <textarea id="rl-topic" placeholder="ریل کا موضوع لکھیں، مثلاً: بندر اور بلی کی دکان"></textarea>
+  <textarea id="rl-topic" placeholder="ریل کا موضوع لکھیں، مثلاً: بندر اور بلی کی دکان، یا نیچے مائیک دبا کر بولیں"></textarea>
+  <div class="microw">
+    <button class="mic" id="rl-mic" type="button">🎤 بول کر بتائیں</button>
+    <button class="clear" id="rl-clear" type="button">صاف کریں</button>
+  </div>
+  <div class="mst" id="rl-mst"></div>
   <select id="rl-content">
     <option value="joke">لطیفہ</option>
     <option value="story">مزاحیہ کہانی</option>
@@ -94,8 +111,89 @@ function picked(boxId) {
   return [...$(boxId).querySelectorAll('input:checked')].map(x => x.value).join(',');
 }
 
+// ---------------------------------------------------------------
+// microphone: speak, the words appear in the box, you can fix them
+// ---------------------------------------------------------------
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+const mics = [];
+
+function setupMic(prefix, taId, langId) {
+  const btn = $(prefix + '-mic');
+  const clr = $(prefix + '-clear');
+  const st = $(prefix + '-mst');
+  const ta = $(taId);
+  const idleText = '🎤 بول کر بتائیں';
+  let rec = null, on = false, base = '', sess = '';
+
+  clr.onclick = () => { stop(); ta.value = ''; base = ''; st.textContent = ''; };
+
+  if (!SpeechRec) {
+    btn.disabled = true;
+    st.textContent = 'اس براؤزر میں بولنے والی سہولت نہیں ہے۔ فون کے Chrome براؤزر میں یہ صفحہ کھولیں۔';
+    return { stop: () => {} };
+  }
+
+  function stop() {
+    on = false;
+    btn.classList.remove('rec');
+    btn.textContent = idleText;
+    if (rec) { try { rec.stop(); } catch (e) {} }
+  }
+
+  function begin() {
+    rec = new SpeechRec();
+    rec.lang = $(langId).value === 'en' ? 'en-US' : 'ur-PK';
+    rec.interimResults = true;
+    rec.continuous = false;
+    sess = '';
+    rec.onresult = e => {
+      let fin = '', tmp = '';
+      for (let i = 0; i < e.results.length; i++) {
+        const t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) fin += t + ' '; else tmp += t;
+      }
+      sess = fin.trim();
+      ta.value = (base + ' ' + fin + tmp).replace(/\s+/g, ' ').trim();
+    };
+    rec.onerror = e => {
+      if (e.error === 'no-speech' || e.error === 'aborted') return;
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        st.textContent = 'مائیک کی اجازت نہیں ملی۔ براؤزر کی سیٹنگ میں اس سائٹ کو مائیک کی اجازت دیں۔';
+      } else if (e.error === 'network') {
+        st.textContent = 'انٹرنیٹ کا مسئلہ ہے، بولنے والی سہولت نہیں چلی۔';
+      } else {
+        st.textContent = 'خرابی: ' + e.error;
+      }
+      stop();
+    };
+    rec.onend = () => {
+      base = (base + ' ' + sess).replace(/\s+/g, ' ').trim();
+      sess = '';
+      if (on) { setTimeout(() => { if (on) begin(); }, 250); }
+    };
+    try { rec.start(); } catch (e) { setTimeout(() => { if (on) begin(); }, 400); }
+  }
+
+  btn.onclick = () => {
+    if (on) { stop(); st.textContent = 'رک گیا۔ نیچے لکھا ہوا متن دیکھ لیں، غلطی ہو تو خود ٹھیک کر لیں۔'; return; }
+    mics.forEach(m => m.stop());
+    base = ta.value.trim();
+    on = true;
+    btn.classList.add('rec');
+    btn.textContent = '⏹ بس کریں (سن رہا ہوں...)';
+    st.textContent = 'بولیں، آپ کی بات نیچے خانے میں لکھی جائے گی۔';
+    begin();
+  };
+
+  return { stop };
+}
+
+mics.push(setupMic('yt', 'yt-topic', 'yt-lang'));
+mics.push(setupMic('rl', 'rl-topic', 'rl-lang'));
+
 document.querySelectorAll('.tabs button').forEach(b => {
   b.onclick = () => {
+    mics.forEach(m => m.stop());
     document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
     document.querySelectorAll('.box').forEach(x => x.classList.toggle('on', x.id === b.dataset.tab));
   };
@@ -122,15 +220,17 @@ async function send(payload, msgId, waitText) {
 }
 
 $('yt-go').onclick = () => {
+  mics.forEach(m => m.stop());
   const topic = $('yt-topic').value.trim();
-  if (!topic) { $('yt-msg').textContent = 'پہلے ٹاپک لکھیں'; return; }
+  if (!topic) { $('yt-msg').textContent = 'پہلے ٹاپک لکھیں یا بول کر بتائیں'; return; }
   send({ kind: 'youtube', topic, mode: $('yt-mode').value, lang: $('yt-lang').value },
        'yt-msg', 'ویڈیو بننا شروع ہو گئی۔ تقریباً دس سے پندرہ منٹ لگیں گے۔');
 };
 
 $('rl-go').onclick = () => {
+  mics.forEach(m => m.stop());
   const topic = $('rl-topic').value.trim();
-  if (!topic) { $('rl-msg').textContent = 'پہلے موضوع لکھیں'; return; }
+  if (!topic) { $('rl-msg').textContent = 'پہلے موضوع لکھیں یا بول کر بتائیں'; return; }
   send({
     kind: 'reel', topic,
     lang: $('rl-lang').value,
