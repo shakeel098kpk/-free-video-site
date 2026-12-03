@@ -111,9 +111,9 @@ function picked(boxId) {
   return [...$(boxId).querySelectorAll('input:checked')].map(x => x.value).join(',');
 }
 
-// ---------------------------------------------------------------
-// microphone: speak, the words appear in the box, you can fix them
-// ---------------------------------------------------------------
+// microphone: speak, the words appear in the box, you can fix them.
+// Fix for the endless beeping: restart ONLY after some words were heard.
+// If nothing is heard, it stops at once (no restart loop).
 const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 const mics = [];
 
@@ -123,61 +123,102 @@ function setupMic(prefix, taId, langId) {
   const st = $(prefix + '-mst');
   const ta = $(taId);
   const idleText = '🎤 بول کر بتائیں';
-  let rec = null, on = false, base = '', sess = '';
-
-  clr.onclick = () => { stop(); ta.value = ''; base = ''; st.textContent = ''; };
+  let rec = null, on = false, base = '', rounds = 0, failStarts = 0;
 
   if (!SpeechRec) {
     btn.disabled = true;
     st.textContent = 'اس براؤزر میں بولنے والی سہولت نہیں ہے۔ فون کے Chrome براؤزر میں یہ صفحہ کھولیں۔';
+    clr.onclick = () => { ta.value = ''; };
     return { stop: () => {} };
   }
 
-  function stop() {
+  function stopUi() {
     on = false;
     btn.classList.remove('rec');
     btn.textContent = idleText;
+  }
+
+  function stop() {
+    stopUi();
     if (rec) { try { rec.stop(); } catch (e) {} }
   }
 
+  clr.onclick = () => { stop(); ta.value = ''; base = ''; st.textContent = ''; };
+
   function begin() {
-    rec = new SpeechRec();
-    rec.lang = $(langId).value === 'en' ? 'en-US' : 'ur-PK';
-    rec.interimResults = true;
-    rec.continuous = false;
-    sess = '';
-    rec.onresult = e => {
+    const my = new SpeechRec();
+    rec = my;
+    my.lang = $(langId).value === 'en' ? 'en-US' : 'ur-PK';
+    my.interimResults = true;
+    my.continuous = false;
+    const sessBase = base;
+    let gotText = false;
+
+    my.onresult = e => {
+      if (my !== rec) return;
       let fin = '', tmp = '';
       for (let i = 0; i < e.results.length; i++) {
         const t = e.results[i][0].transcript;
         if (e.results[i].isFinal) fin += t + ' '; else tmp += t;
       }
-      sess = fin.trim();
-      ta.value = (base + ' ' + fin + tmp).replace(/\s+/g, ' ').trim();
+      if ((fin + tmp).trim()) gotText = true;
+      ta.value = (sessBase + ' ' + fin + tmp).replace(/\s+/g, ' ').trim();
     };
-    rec.onerror = e => {
-      if (e.error === 'no-speech' || e.error === 'aborted') return;
+
+    my.onerror = e => {
+      if (my !== rec) return;
+      if (e.error === 'aborted' || e.error === 'no-speech') return;
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
         st.textContent = 'مائیک کی اجازت نہیں ملی۔ براؤزر کی سیٹنگ میں اس سائٹ کو مائیک کی اجازت دیں۔';
       } else if (e.error === 'network') {
         st.textContent = 'انٹرنیٹ کا مسئلہ ہے، بولنے والی سہولت نہیں چلی۔';
+      } else if (e.error === 'audio-capture') {
+        st.textContent = 'مائیک نہیں ملا۔ شاید کوئی اور ایپ مائیک استعمال کر رہی ہے۔';
       } else {
         st.textContent = 'خرابی: ' + e.error;
       }
       stop();
     };
-    rec.onend = () => {
-      base = (base + ' ' + sess).replace(/\s+/g, ' ').trim();
-      sess = '';
-      if (on) { setTimeout(() => { if (on) begin(); }, 250); }
+
+    my.onend = () => {
+      if (my !== rec) return;
+      base = ta.value.trim();
+      if (on && gotText && rounds < 12) {
+        rounds++;
+        setTimeout(() => { if (on && my === rec) begin(); }, 350);
+      } else if (on) {
+        stopUi();
+        st.textContent = gotText
+          ? 'مائیک بند ہو گیا۔ آگے بولنا ہو تو بٹن دوبارہ دبائیں۔'
+          : 'آواز سنائی نہیں دی۔ بٹن دبائیں اور فوراً بولنا شروع کریں۔';
+      } else {
+        stopUi();
+      }
     };
-    try { rec.start(); } catch (e) { setTimeout(() => { if (on) begin(); }, 400); }
+
+    try {
+      my.start();
+    } catch (e) {
+      failStarts++;
+      if (failStarts < 3) {
+        setTimeout(() => { if (on && my === rec) begin(); }, 500);
+      } else {
+        stopUi();
+        st.textContent = 'مائیک شروع نہیں ہو سکا۔ صفحہ دوبارہ کھول کر کوشش کریں۔';
+      }
+    }
   }
 
   btn.onclick = () => {
-    if (on) { stop(); st.textContent = 'رک گیا۔ نیچے لکھا ہوا متن دیکھ لیں، غلطی ہو تو خود ٹھیک کر لیں۔'; return; }
+    if (on) {
+      stop();
+      st.textContent = 'رک گیا۔ نیچے لکھا ہوا متن دیکھ لیں، غلطی ہو تو خود ٹھیک کر لیں۔';
+      return;
+    }
     mics.forEach(m => m.stop());
     base = ta.value.trim();
+    rounds = 0;
+    failStarts = 0;
     on = true;
     btn.classList.add('rec');
     btn.textContent = '⏹ بس کریں (سن رہا ہوں...)';
