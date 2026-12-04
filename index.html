@@ -7,7 +7,7 @@
 <style>
   body { font-family: sans-serif; background:#101820; color:#fff; margin:0; padding:16px; }
   h1 { text-align:center; }
-  .tabs { display:flex; gap:8px; justify-content:center; margin-bottom:16px; }
+  .tabs { display:flex; gap:8px; justify-content:center; margin-bottom:16px; flex-wrap:wrap; }
   .tabs button { padding:10px 16px; border:0; border-radius:8px; background:#223; color:#fff; font-size:16px; }
   .tabs button.on { background:#2a7fff; }
   .box { max-width:520px; margin:auto; display:none; }
@@ -20,6 +20,7 @@
   .chips input { margin-left:6px; }
   .go { width:100%; padding:14px; margin-top:12px; font-size:18px; border:0; border-radius:10px; background:#18b26b; color:#fff; }
   .msg { margin-top:14px; line-height:1.8; }
+  .hint { font-size:14px; color:#9fb3c8; line-height:1.7; margin:6px 0; }
   a { color:#7fd1ff; }
   .microw { display:flex; gap:8px; margin:4px 0; }
   .mic { flex:1; padding:12px; font-size:17px; border:0; border-radius:10px; background:#7a3cff; color:#fff; }
@@ -35,6 +36,7 @@
 <div class="tabs">
   <button class="on" data-tab="yt">یوٹیوب ویڈیو</button>
   <button data-tab="reel">فیس بک ریل</button>
+  <button data-tab="tech">ٹیک سبق</button>
 </div>
 
 <div class="box on" id="yt">
@@ -86,6 +88,17 @@
   <input type="text" id="rl-channel" placeholder="پیج یا چینل کا نام (آخر میں فالو کی اپیل کے لیے)">
   <button class="go" id="rl-go">ریل بنائیں</button>
   <div class="msg" id="rl-msg"></div>
+</div>
+
+<div class="box" id="tech">
+  <div class="hint">پروفیسر استاد ٹیکنالوجی کا ایک مکمل سبق پڑھائے گا، تقریباً چار منٹ کی ویڈیو۔ موضوع خالی چھوڑیں تو تازہ ترین ٹیک خبر خود چنی جائے گی۔</div>
+  <input type="text" id="tc-topic" placeholder="اپنا موضوع (اختیاری، خالی چھوڑ سکتے ہیں)">
+  <select id="tc-lang">
+    <option value="en">English</option>
+    <option value="ur">اردو</option>
+  </select>
+  <button class="go" id="tc-go">ٹیک سبق بنائیں</button>
+  <div class="msg" id="tc-msg"></div>
 </div>
 
 <script>
@@ -281,6 +294,12 @@ $('rl-go').onclick = () => {
     humans: picked('humans'),
     channel: $('rl-channel').value.trim()
   }, 'rl-msg', 'ریل بننا شروع ہو گئی۔ پہلی بار کرداروں کی تصویریں بننے میں زیادہ وقت لگے گا۔');
+};
+
+$('tc-go').onclick = () => {
+  const topic = $('tc-topic').value.trim() || 'auto';
+  send({ kind: 'tech', topic, lang: $('tc-lang').value },
+       'tc-msg', 'ٹیک سبق بننا شروع ہو گیا۔ پہلی بار پروفیسر کی تصویر بننے میں زیادہ وقت لگے گا، عام طور پر پندرہ سے تیس منٹ۔');
 };
 </script>
 </body>
