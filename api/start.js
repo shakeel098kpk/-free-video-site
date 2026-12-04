@@ -28,7 +28,7 @@ export default async function handler(req, res) {
   const topic = String(body.topic || '').slice(0, 2000);
   if (!topic.trim()) return res.status(400).json({ error: 'topic khali hai' });
 
-  const kind = body.kind === 'reel' ? 'reel' : 'youtube';
+  const kind = body.kind === 'reel' ? 'reel' : (body.kind === 'tech' ? 'tech' : 'youtube');
   const lang = body.lang === 'en' ? 'en' : 'ur';
   const mode = body.mode === 'story' ? 'story' : 'facts';
 
