@@ -17,7 +17,8 @@ async function askGroq(messages,system){
  let available=[];
  if(listResponse.ok){const catalog=await listResponse.json();available=Array.isArray(catalog.data)?catalog.data.map(m=>m.id).filter(Boolean):[];}
  const preferred=['llama-3.1-8b-instant','llama-3.3-70b-versatile','openai/gpt-oss-120b','qwen/qwen3.8-27b'];
- const nonChat=/(embed|guard|safety|whisper|speech|tts|image|audio|transcri|moderation)/i;\n const discovered=available.filter(id=>!nonChat.test(id));\n const candidates=available.length?[...preferred.filter(id=>available.includes(id)),...discovered.filter(id=>!preferred.includes(id))]:preferred;
+ const nonChat=/(embed|guard|safety|whisper|speech|tts|image|audio|transcri|moderation)/i;
+ const discovered=available.filter(id=>!nonChat.test(id));\n const candidates=available.length?[...preferred.filter(id=>available.includes(id)),...discovered.filter(id=>!preferred.includes(id))]:preferred;
  if(!candidates.length)throw Error('Groq: اس API Key کے لیے معروف چیٹ ماڈل دستیاب نہیں؛ Groq Models API میں دستیاب ماڈلز چیک کریں۔');
  const errors=[];
  for(const model of candidates.slice(0,3)){
