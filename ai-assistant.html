@@ -1,47 +1,21 @@
-<!DOCTYPE html>
-<html lang="ur" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI وائس اسسٹنٹ — Free-video</title>
-<style>
-body{font-family:system-ui,sans-serif;background:#101820;color:#fff;margin:0;padding:16px}
-main{max-width:760px;margin:auto}h1{text-align:center;color:#ffd166}
-.card{background:#1b2935;border:1px solid #34495e;border-radius:14px;padding:14px;margin:12px 0}
-#chat{height:48vh;min-height:260px;overflow:auto;display:flex;flex-direction:column;gap:10px}
-.msg{padding:10px 13px;border-radius:12px;line-height:1.8;white-space:pre-wrap;max-width:90%}
-.user{background:#254d70;align-self:flex-start}.assistant{background:#293b32;align-self:flex-end}
-textarea{width:100%;box-sizing:border-box;min-height:82px;border-radius:10px;padding:12px;font:inherit}
-button{border:0;border-radius:10px;padding:12px 16px;font:inherit;color:white;background:#276fce;margin:4px;cursor:pointer}
-button.green{background:#15965b}button.red{background:#b82d4b}button:disabled{opacity:.5}
-.row{display:flex;flex-wrap:wrap;gap:6px}.hint{color:#afc2d2;font-size:14px;line-height:1.7}
-a{color:#7fd1ff}
-#status{min-height:26px;color:#ffd166}
-.job{border:1px solid #15965b;padding:12px;border-radius:10px;margin-top:10px}
-</style>
-</head>
-<body><main>
-<h1>🎙️ AI وائس اسسٹنٹ</h1>
-<p class="hint">اسسٹنٹ سے اردو میں بات کریں، سوال پوچھیں یا ویڈیو بنانے کا حکم دیں۔ ویڈیو شروع کرنے سے پہلے آپ کی اجازت لی جائے گی۔</p>
-<div class="card"><div id="chat"><div class="msg assistant">السلام علیکم! میں آپ کا ویڈیو اسسٹنٹ ہوں۔ آپ مجھ سے بات کر سکتے ہیں یا ویڈیو بنانے کا حکم دے سکتے ہیں۔</div></div>
-<div id="status" role="status"></div>
-<textarea id="input" placeholder="یہاں لکھیں یا مائیک دبا کر بولیں..."></textarea>
-<div class="row"><button id="mic" class="red">🎤 بولیں</button><button id="send" class="green">پیغام بھیجیں</button><button id="stop">آواز بند کریں</button><button id="clear">چیٹ صاف کریں</button></div>
-<div id="job"></div></div>
-<div class="card"><b>مثالیں</b><p class="hint">• پاکستان کی ٹیکنالوجی پر اردو میں تین منٹ کی ویڈیو بناؤ۔<br>• یوٹیوب کے لیے سائنس کی معلوماتی ویڈیو بناؤ۔<br>• فیس بک کے لیے ۳۰ سیکنڈ کی مزاحیہ ریل بناؤ۔<br>• تھمب نیل بنانے کا طریقہ سمجھاؤ۔</p></div>
-<p><a href="/">← مرکزی ویڈیو صفحے پر واپس جائیں</a></p>
-<p class="hint">نوٹ: AI گفتگو کے لیے Vercel کے Environment Variables میں GEMINI_API_KEY یا GROQ_API_KEY درکار ہے۔ مفت کوٹے کی حد لاگو ہو سکتی ہے۔</p>
-</main>
-<script>
-const $=id=>document.getElementById(id);let history=[],recognition=null,busy=false,pendingJob=null;
-function add(role,text){const el=document.createElement('div');el.className='msg '+role;el.textContent=text;$('chat').appendChild(el);$('chat').scrollTop=$('chat').scrollHeight;}
-function say(text){if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ur-PK';u.rate=.92;window.speechSynthesis.speak(u);}
-function status(t){$('status').textContent=t;}
-function showJob(job){pendingJob=job;$('job').innerHTML='';const box=document.createElement('div');box.className='job';const p=document.createElement('p');p.textContent='AI نے ویڈیو بنانے کی تجویز دی ہے: '+job.topic+' ('+job.kind+')';const b=document.createElement('button');b.className='green';b.textContent='جی ہاں، ویڈیو بنائیں';b.onclick=runJob;const n=document.createElement('button');n.textContent='ابھی نہیں';n.onclick=()=>{$('job').innerHTML='';pendingJob=null;};box.append(p,b,n);$('job').appendChild(box);}
-async function runJob(){if(!pendingJob)return;const j=pendingJob;pendingJob=null;$('job').textContent='ویڈیو کی درخواست بھیجی جا رہی ہے...';try{const r=await fetch('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(j)});const d=await r.json();$('job').textContent=d.ok?'ویڈیو کا کام شروع ہوگیا۔ تیار ہونے پر مرکزی صفحے کے GitHub Releases حصے میں ملے گی۔':('خرابی: '+(d.detail||d.error||r.status));}catch(e){$('job').textContent='رابطے میں خرابی: '+e.message;}}
-async function send(){const value=$('input').value.trim();if(!value||busy)return;$('input').value='';add('user',value);history.push({role:'user',content:value});busy=true;$('send').disabled=true;status('AI جواب تیار کر رہا ہے...');try{const r=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-12)})});const d=await r.json();if(!r.ok)throw new Error(d.error||'AI سروس دستیاب نہیں');const answer=d.reply||'معذرت، جواب موصول نہیں ہوا۔';add('assistant',answer);history.push({role:'assistant',content:answer});say(answer);if(d.video_job)showJob(d.video_job);status('جواب مکمل ہوگیا۔');}catch(e){add('assistant','AI رابطہ نہیں ہو سکا: '+e.message+'۔ API key اور Vercel deployment settings چیک کریں۔');status('AI سروس دستیاب نہیں۔');}finally{busy=false;$('send').disabled=false;}}
-$('send').onclick=send;$('input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
-$('stop').onclick=()=>{if(recognition){try{recognition.stop()}catch(e){}recognition=null;}if('speechSynthesis'in window)window.speechSynthesis.cancel();status('آواز بند کر دی گئی۔');};
-$('clear').onclick=()=>{$('chat').innerHTML='';history=[];$('job').innerHTML='';pendingJob=null;status('چیٹ صاف ہوگئی۔');};
-$('mic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){status('اس براؤزر میں آواز سے لکھنے کی سہولت نہیں۔ Chrome میں کھولیں۔');return;}if(recognition){recognition.stop();recognition=null;$('mic').textContent='🎤 بولیں';return;}recognition=new SR();recognition.lang='ur-PK';recognition.interimResults=false;recognition.continuous=false;$('mic').textContent='⏹ سننا بند کریں';status('سن رہا ہوں، اب بولیں...');recognition.onresult=e=>{$('input').value=e.results[0][0].transcript;status('آپ کی بات لکھ دی گئی۔ بھیجنے کے لیے بٹن دبائیں۔');};recognition.onerror=e=>status('مائیک کی خرابی: '+e.error);recognition.onend=()=>{$('mic').textContent='🎤 بولیں';recognition=null;};recognition.start();};
+<!doctype html><html lang="ur" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>اردو AI اسسٹنٹ</title><style>
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#0c1420;color:#fff;margin:0;padding:16px}main{max-width:820px;margin:auto}h1{text-align:center;color:#ffd166}.card{background:#172536;border:1px solid #30465d;border-radius:15px;padding:14px;margin:12px 0}#chat{height:48vh;min-height:280px;overflow:auto;display:flex;flex-direction:column;gap:10px}.msg{padding:11px 14px;border-radius:13px;line-height:1.85;white-space:pre-wrap;max-width:94%}.user{background:#254d70;align-self:flex-start}.assistant{background:#293b32;align-self:flex-end}textarea{width:100%;min-height:85px;border-radius:10px;padding:12px;font:inherit;background:#0e1a28;color:white;border:1px solid #40566d}button,a{border:0;border-radius:10px;padding:12px 15px;font:inherit;color:white;background:#315b83;margin:4px;text-decoration:none;cursor:pointer}.green{background:#15965b}.red{background:#b82d4b}.purple{background:#7544c8}.row{display:flex;flex-wrap:wrap;gap:5px}.hint{color:#aebed0;font-size:14px;line-height:1.8}#status{min-height:25px;color:#ffd166;line-height:1.7}.job{border:1px solid #15965b;padding:12px;border-radius:10px;margin-top:10px}a{display:inline-block}</style></head><body><main>
+<h1>🎙️ اردو AI اسسٹنٹ</h1><p class="hint">آپ لکھ کر یا آواز سے بات کریں۔ مسلسل وائس موڈ میں جواب سننے کے بعد مائیک دوبارہ سننے کی کوشش کرے گا۔ ویڈیو شروع کرنے سے پہلے آپ کی منظوری ضروری ہے۔</p>
+<div class="card"><div id="chat"><div class="msg assistant">السلام علیکم! میں آپ کا AI اسسٹنٹ ہوں۔ آپ مجھ سے بات کریں، ویڈیو کا آئیڈیا دیں یا ویب سائٹ کے متعلق سوال پوچھیں۔</div></div><div id="status" role="status"></div><textarea id="input" placeholder="یہاں لکھیں یا مائیک آن کر کے بولیں..."></textarea>
+<div class="row"><button id="mic" class="red">🎤 وائس موڈ شروع کریں</button><button id="send" class="green">پیغام بھیجیں</button><button id="stop">آواز / سننا بند کریں</button><button id="clear">چیٹ صاف کریں</button></div><div id="job"></div></div>
+<div class="card"><b>مثالیں</b><p class="hint">• پاکستان کی تاریخ پر اردو یوٹیوب ویڈیو بناؤ۔<br>• فیس بک کے لیے 30 سیکنڈ کی مزاحیہ ریل بناؤ۔<br>• نئی ٹیکنالوجی پر سبق بناؤ۔<br>• میرے موضوع کے لیے مکمل ویڈیو پلان تیار کرو۔</p></div>
+<p><a href="/ai-video-studio.html" class="purple">🎬 AI Video Studio</a> <a href="/">پرانا ویڈیو صفحہ</a></p><p class="hint">وائس کی دستیابی براؤزر اور فون کی سپورٹ پر منحصر ہے۔ API Keys سرور پر محفوظ رہتی ہیں۔</p>
+</main><script>
+const $=id=>document.getElementById(id);let history=[],recognition=null,busy=false,pendingJob=null,voiceMode=false,speaking=false;
+function add(role,text){const el=document.createElement('div');el.className='msg '+role;el.textContent=text;$('chat').appendChild(el);$('chat').scrollTop=$('chat').scrollHeight}function status(t){$('status').textContent=t}
+function stopRecognition(){if(recognition){const r=recognition;recognition=null;try{r.onend=null;r.stop()}catch(e){}}}
+function startRecognition(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!voiceMode||busy||speaking||recognition||!SR)return;const r=new SR();recognition=r;r.lang='ur-PK';r.interimResults=true;r.continuous=true;r.onresult=e=>{let f='',t='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i][0].transcript;if(e.results[i].isFinal)f+=x+' ';else t+=x}if(t)$('input').value=t;if(f.trim()){$('input').value='';sendText(f.trim())}};r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){voiceMode=false;$('mic').textContent='🎤 وائس موڈ شروع کریں';status('مائیک کی اجازت نہیں ملی۔ Chrome میں مائیک کی اجازت دیں۔')}else if(e.error!=='no-speech'&&e.error!=='aborted')status('مائیک کی خرابی: '+e.error)};r.onend=()=>{if(recognition===r)recognition=null;if(voiceMode&&!busy&&!speaking)setTimeout(startRecognition,450)};try{r.start();status('وائس موڈ آن ہے — اب بولیں۔')}catch(e){recognition=null;status('مائیک شروع نہیں ہو سکا۔ دوبارہ کوشش کریں۔')}}
+function say(text){if(!('speechSynthesis'in window)){status('اس براؤزر میں بول کر جواب دینے کی سہولت نہیں۔');return}speaking=true;stopRecognition();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ur-PK';u.rate=.94;u.onend=()=>{speaking=false;if(voiceMode)startRecognition()};u.onerror=()=>{speaking=false;if(voiceMode)startRecognition()};speechSynthesis.speak(u)}
+function showJob(j){pendingJob=j;$('job').innerHTML='';const box=document.createElement('div');box.className='job';const p=document.createElement('p');p.textContent='AI نے ویڈیو بنانے کی تجویز دی ہے: '+j.topic+' ('+j.kind+')';const yes=document.createElement('button');yes.className='green';yes.textContent='جی ہاں، ویڈیو بنائیں';yes.onclick=runJob;const no=document.createElement('button');no.textContent='ابھی نہیں';no.onclick=()=>{$('job').textContent='درخواست منسوخ کر دی گئی۔';pendingJob=null};box.append(p,yes,no);$('job').appendChild(box)}
+async function runJob(){if(!pendingJob)return;const j=pendingJob;pendingJob=null;$('job').textContent='ویڈیو کی درخواست بھیجی جا رہی ہے...';try{const r=await fetch('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(j)}),d=await r.json();$('job').textContent=r.ok&&d.ok?'ویڈیو کی درخواست کامیابی سے بھیج دی گئی۔ تیار ہونے پر GitHub Releases میں ملے گی۔':'خرابی: '+(d.detail||d.error||r.status)}catch(e){$('job').textContent='رابطے میں خرابی: '+e.message}}
+async function sendText(value){if(!value||busy)return;add('user',value);history.push({role:'user',content:value});busy=true;$('send').disabled=true;status('AI جواب تیار کر رہا ہے...');stopRecognition();try{const r=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history.slice(-12)})}),d=await r.json();if(!r.ok)throw Error(d.error||'AI سروس دستیاب نہیں');const answer=d.reply||'معذرت، جواب موصول نہیں ہوا۔';add('assistant',answer);history.push({role:'assistant',content:answer});status('جواب مکمل ہوگیا۔ AI سروس: '+(d.provider||''));say(answer);if(d.video_job)showJob(d.video_job)}catch(e){add('assistant','AI رابطہ نہیں ہو سکا: '+e.message);status('AI سروس دستیاب نہیں۔')}finally{busy=false;$('send').disabled=false;if(voiceMode&&!speaking)startRecognition()}}
+function send(){const v=$('input').value.trim();if(v){$('input').value='';sendText(v)}}$('send').onclick=send;$('input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+$('mic').onclick=()=>{voiceMode=!voiceMode;if(voiceMode){$('mic').textContent='⏹ وائس موڈ بند کریں';startRecognition()}else{stopRecognition();$('mic').textContent='🎤 وائس موڈ شروع کریں';status('وائس موڈ بند ہوگیا۔')}};
+$('stop').onclick=()=>{voiceMode=false;stopRecognition();if('speechSynthesis'in window)speechSynthesis.cancel();speaking=false;$('mic').textContent='🎤 وائس موڈ شروع کریں';status('سننا اور بولنا بند کر دیا گیا۔')};
+$('clear').onclick=()=>{$('chat').innerHTML='';history=[];$('job').innerHTML='';pendingJob=null;status('چیٹ صاف ہوگئی۔')};
 </script></body></html>
