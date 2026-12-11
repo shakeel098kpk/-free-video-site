@@ -148,6 +148,8 @@
     <select id="director-minutes"><option value="1">1 منٹ</option><option value="2" selected>2 منٹ</option><option value="3">3 منٹ</option><option value="4">4 منٹ</option><option value="5">5 منٹ</option></select>
     <select id="director-format"><option value="landscape" selected>افقی 16:9 — یوٹیوب</option><option value="portrait">عمودی 9:16 — موبائل</option></select>
     <select id="director-quality"><option value="standard" selected>معیاری کوالٹی</option><option value="high">ہائی کوالٹی</option></select>
+    <select id="director-style"><option value="cartoon3d" selected>3D کارٹون نیوز — اینیمیٹڈ کردار</option><option value="real_news">حقیقی نیوز — اصل فوٹیج اور ڈاکیومنٹری انداز</option></select>
+    <p class="hint">موضوع خالی چھوڑیں تو پاکستان کی تازہ خبریں خود تلاش کرکے ویڈیو کا موضوع منتخب کیا جائے گا۔</p>
     <div class="ai-actions"><button id="director-research" class="purple">🔎 تازہ خبریں اور ذرائع تلاش کریں</button><button id="director-plan" class="purple">✨ مکمل AI پلان بنائیں</button><button id="director-start" class="primary">🎬 AI اسٹوڈیو سے ویڈیو بنائیں</button><button id="director-use">موضوع پرانے یوٹیوب خانے میں بھیجیں</button></div>
     <div id="director-status" class="ai-status"></div>
     <div id="director-news" class="ai-plan"></div>
@@ -391,8 +393,7 @@ function aiAdd(role, text) {
   $('ai-chat').scrollTop = $('ai-chat').scrollHeight;
 }
 async function requestPlan() {
-  const topic = $('director-topic').value.trim();
-  if (!topic) { $('director-status').textContent = 'پہلے موضوع لکھیں۔'; return; }
+  const topic = $('director-topic').value.trim() || 'Pakistan latest news';
   const btn = $('director-plan'); btn.disabled = true;
   $('director-status').textContent = 'AI آپ کی کہانی اور سینز کا پلان تیار کر رہا ہے...';
   $('director-plan-output').textContent = '';
@@ -412,8 +413,7 @@ async function requestPlan() {
 $('director-plan').onclick = requestPlan;
 
 $('director-research').onclick = async () => {
-  const topic = $('director-topic').value.trim();
-  if (!topic) { $('director-status').textContent = 'پہلے موضوع لکھیں۔'; return; }
+  const topic = $('director-topic').value.trim() || 'auto';
   const btn = $('director-research'); btn.disabled = true;
   $('director-status').textContent = 'GDELT اور Google News RSS سے گزشتہ 7 دن کے مضامین تلاش ہو رہے ہیں...';
   $('director-news').textContent = '';
@@ -457,7 +457,7 @@ $('director-start').onclick = async () => {
       : kind === 'tech'
         ? {kind:'tech',topic,lang:$('director-lang').value}
         : {topic,mode:kind==='story'?'story':'facts',lang:$('director-lang').value,
-           duration:$('director-minutes').value,format:$('director-format').value,quality:$('director-quality').value};
+           duration:$('director-minutes').value,format:$('director-format').value,quality:$('director-quality').value,style:$('director-style').value};
     const r = await fetch(endpoint, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
     const d = await r.json();
     if (!r.ok || (endpoint === '/api/studio-start' && !d.ok) || (endpoint === '/api/start' && !d.ok)) {
