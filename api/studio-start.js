@@ -4,7 +4,7 @@ export default async function handler(req,res){
  let body=req.body||{};if(typeof body==='string'){try{body=JSON.parse(body)}catch{return res.status(400).json({ok:false,error:'درست JSON بھیجیں'});}}
  const topic=String(body.topic||'auto').trim().slice(0,2000)||'auto';
  const duration=['1','2','3','4','5'].includes(String(body.duration))?String(body.duration):'2';
- const inputs={topic,mode:body.mode==='story'?'story':'facts',lang:body.lang==='en'?'en':'ur',duration,quality:body.quality==='high'?'high':'standard',format:body.format==='portrait'?'portrait':'landscape',style:body.style==='real_news'?'real_news':'cartoon3d'};
+ const inputs={topic,mode:['story','poetry'].includes(body.mode)?body.mode:'facts',lang:body.lang==='en'?'en':'ur',duration,quality:body.quality==='high'?'high':'standard',format:body.format==='portrait'?'portrait':'landscape',style:body.style==='real_news'?'real_news':'cartoon3d',source_context:String(body.source_context||'').slice(0,12000)};
  const repo=process.env.GH_REPO||'shakeel098kpk/Free-video',token=process.env.GH_TOKEN;
  if(!token)return res.status(503).json({ok:false,error:'Vercel میں GH_TOKEN موجود نہیں۔ پرانی ویڈیو API کی سیٹنگز چیک کریں۔'});
  try{
