@@ -16,7 +16,7 @@
  '<label>دورانیہ<select id="fv-ai-duration"><option value="1">1 منٹ</option><option value="2" selected>2 منٹ</option><option value="3">3 منٹ</option><option value="4">4 منٹ</option><option value="5">5 منٹ</option></select></label>'+
  '<label>فارمیٹ<select id="fv-ai-format"><option value="landscape">16:9</option><option value="portrait">9:16</option></select></label></div>'+
  '<div id="fv-ai-compose"><textarea id="fv-ai-input" placeholder="مثلاً: پاکستان کی تازہ خبر تلاش کرو اور اس پر ویڈیو بنا دو۔"></textarea>'+
- '<div id="fv-ai-controls"><button id="fv-ai-mic" type="button">🎤 بولیں</button><button id="fv-ai-send" class="go" type="button">بھیجیں</button><button id="fv-ai-stop" type="button">آواز بند</button></div></div><div id="fv-ai-status" role="status"></div>';
+ '<div id="fv-ai-controls"><button id="fv-ai-mic" type="button">🎤 بولیں</button><button id="fv-ai-send" class="go" type="button">بھیجیں</button><button id="fv-ai-stop" type="button">آواز بند</button><button id="fv-ai-search" type="button">🔎 خبر/کہانی تلاش</button></div></div><div id="fv-ai-status" role="status"></div>';
  document.body.appendChild(panel);
  const launch=document.createElement('button');launch.id='fv-ai-launcher';launch.type='button';launch.textContent='🎙️ AI اسسٹنٹ';launch.setAttribute('aria-expanded','false');document.body.appendChild(launch);
  const $=id=>document.getElementById(id),history=[];let busy=false,recognition=null,voiceReply=false;
@@ -52,4 +52,5 @@
   r.onerror=e=>{status('مائیک کی خرابی: '+e.error);recognition=null};r.onend=()=>{if(recognition===r)recognition=null};try{r.start();status('بولیں، میں سن رہا ہوں...')}catch(e){recognition=null;status('مائیک شروع نہیں ہو سکا۔')}
  };
  $('fv-ai-stop').onclick=()=>{stopMic();voiceReply=false;if('speechSynthesis'in window)speechSynthesis.cancel();status('آواز بند ہوگئی۔')};
+ $('fv-ai-search').onclick=()=>{window.location.href='/ai-video-studio.html#story-library'};
 })();
