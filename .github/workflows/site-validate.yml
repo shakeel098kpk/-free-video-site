@@ -1,0 +1,38 @@
+name: Validate Free-video Site
+on:
+  push:
+    branches:
+      - ai-studio-v2
+      - main
+  pull_request:
+    branches:
+      - main
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: |
+          node --check assistant-widget.js
+          node --input-type=module --check < api/assistant.js
+          node --input-type=module --check < api/studio-start.js
+          node --input-type=module --check < api/research.js
+      - name: Check HTML parsing
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Check(HTMLParser):
+              pass
+          for name in ('index.html', 'ai-video-studio.html', 'ai-assistant.html'):
+              parser = Check()
+              parser.feed(Path(name).read_text(encoding='utf-8'))
+              parser.close()
+              print('HTML parsed:', name)
+          PY
+      - name: Check whitespace
+        run: git diff --check
