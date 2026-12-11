@@ -492,9 +492,19 @@ async function aiSend() {
     $('ai-chat-status').textContent = 'جواب تیار ہے۔ AI سروس: ' + (d.provider || 'نامعلوم');
     if (d.video_job && d.video_job.topic) {
       $('ai-chat-status').textContent += ' — ویڈیو بنانے کی درخواست بھیجی جا رہی ہے...';
-      const jobResponse = await fetch('/api/start', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d.video_job)});
-      const job = await jobResponse.json();
-      if (!jobResponse.ok || !job.ok) throw Error(job.detail || job.error || 'ویڈیو کی درخواست ناکام ہوئی');
+      const job = d.video_job;
+      const isLegacy = job.kind === 'reel' || job.kind === 'tech';
+      const endpoint = isLegacy ? '/api/start' : '/api/studio-start';
+      const payload = isLegacy ? job : {
+        topic: job.topic, mode: job.mode === 'story' ? 'story' : 'facts',
+        lang: job.lang === 'en' ? 'en' : 'ur',
+        duration: $('director-minutes').value || '2',
+        format: $('director-format').value || 'landscape',
+        quality: $('director-quality').value || 'standard'
+      };
+      const jobResponse = await fetch(endpoint, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      const result = await jobResponse.json();
+      if (!jobResponse.ok || !result.ok) throw Error(result.detail || result.error || 'ویڈیو کی درخواست ناکام ہوئی');
       $('ai-chat-status').textContent = 'AI نے ویڈیو بنانے کی درخواست بھیج دی۔ مکمل ہونے پر GitHub Releases میں ملے گی۔';
     }
     if ('speechSynthesis' in window && $('ai-speak').checked) aiSpeak(answer);
