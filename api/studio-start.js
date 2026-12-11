@@ -11,6 +11,8 @@ export default async function handler(req,res){
  try{
   const r=await fetch('https://api.github.com/repos/'+repo+'/actions/workflows/studio-video.yml/dispatches',{method:'POST',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','Content-Type':'application/json','User-Agent':'free-video-ai-studio'},body:JSON.stringify({ref:'main',inputs})});
   if(r.status===204)return res.status(200).json({ok:true,workflow:'studio-video.yml',inputs:{mode:inputs.mode,lang:inputs.lang,duration:inputs.duration,quality:inputs.quality}});
-  const detail=await r.text();return res.status(502).json({ok:false,status:r.status,detail:detail.slice(0,1000)});
+  const detail=await r.text();
+  if(r.status===404)return res.status(503).json({ok:false,error:'AI Studio کا نیا ورک فلو ابھی Free-video کی main برانچ میں فعال نہیں۔ پہلے انجن کی Draft PR منظور اور merge کرنا ہوگی۔'});
+  return res.status(502).json({ok:false,status:r.status,detail:detail.slice(0,1000)});
  }catch(e){return res.status(502).json({ok:false,error:String(e.message||e).slice(0,500)});}
 }
