@@ -347,20 +347,18 @@ async function send(payload, msgId, waitText) {
   }
 }
 
-$('yt-go').onclick = () => {
+$('yt-go').onclick = async () => {
   mics.forEach(m => m.stop());
   const topic = $('yt-topic').value.trim();
   if (!topic) { $('yt-msg').textContent = 'پہلے ٹاپک لکھیں یا بول کر بتائیں'; return; }
-  const minutes = $('yt-minutes').value;
-  const format = $('yt-format').value;
-  const quality = $('yt-quality').value;
-  const basic = minutes === '1' && format === 'portrait' && quality === 'standard';
-  if (!basic) {
-    $('yt-msg').textContent = 'تمام دورانیے، فارمیٹ اور کوالٹی نئے AI اسٹوڈیو انجن سے دستیاب ہیں۔';
-    return;
-  }
-  send({ kind: 'youtube', topic, mode: $('yt-mode').value, lang: $('yt-lang').value },
-       'yt-msg', 'ویڈیو بننا شروع ہو گئی۔ تیار ہونے پر GitHub Releases میں ملے گی۔');
+  const msg = $('yt-msg'); msg.textContent = 'AI اسٹوڈیو کو ویڈیو کی درخواست بھیجی جا رہی ہے...';
+  try {
+    const r = await fetch('/api/studio-start', {method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({topic,mode:$('yt-mode').value,lang:$('yt-lang').value,duration:$('yt-minutes').value,
+        format:$('yt-format').value,quality:$('yt-quality').value,style:'cartoon3d'})});
+    const d = await r.json(); if (!r.ok || !d.ok) throw Error(d.error || d.detail || r.status);
+    msg.textContent = 'درخواست شروع ہوگئی۔ تیار ویڈیو GitHub Releases میں ملے گی۔';
+  } catch(e) { msg.textContent = 'خرابی: ' + e.message; }
 };
 
 $('rl-go').onclick = () => {
