@@ -7,7 +7,7 @@ function parseModel(text){const s=text.indexOf('{'),e=text.lastIndexOf('}');if(s
 function cleanJob(j,messages){
  if(!j||typeof j!=='object')return null;
  const latestUser=[...messages].reverse().find(m=>m.role==='user');const history=String(latestUser?.content||'').toLowerCase();
- const kind=/فیس بک ریل|انسٹاگرام ریل|facebook reel|instagram reel|\\breel\\b/.test(history)?'reel':
+ const kind=/فیس بک ریل|انسٹاگرام ریل|facebook reel|instagram reel|\breel\b/.test(history)?'reel':
             /ٹیکنالوجی سبق|technology lesson|tech lesson|پروفیسر کے انداز/.test(history)?'tech':'studio';
  const topic=String(j.topic||'').trim().slice(0,500);if(!topic)return null;
  return {kind,topic,lang:j.lang==='en'?'en':'ur',mode:['story','poetry'].includes(j.mode)?j.mode:'facts',
