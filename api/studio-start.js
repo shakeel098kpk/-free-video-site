@@ -5,7 +5,7 @@ export default async function handler(req,res){
  const topic=String(body.topic||'').trim().slice(0,2000);
  if(!topic)return res.status(400).json({ok:false,error:'موضوع خالی ہے'});
  const duration=['1','2','3','4','5'].includes(String(body.duration))?String(body.duration):'2';
- const inputs={topic,mode:body.mode==='story'?'story':'facts',lang:body.lang==='en'?'en':'ur',duration,quality:body.quality==='high'?'high':'standard'};
+ const inputs={topic,mode:body.mode==='story'?'story':'facts',lang:body.lang==='en'?'en':'ur',duration,quality:body.quality==='high'?'high':'standard',format:body.format==='portrait'?'portrait':'landscape'};
  const repo=process.env.GH_REPO||'shakeel098kpk/Free-video',token=process.env.GH_TOKEN;
  if(!token)return res.status(503).json({ok:false,error:'Vercel میں GH_TOKEN موجود نہیں۔ پرانی ویڈیو API کی سیٹنگز چیک کریں۔'});
  try{
