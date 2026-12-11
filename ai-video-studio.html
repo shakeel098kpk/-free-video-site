@@ -51,7 +51,7 @@ $('sourceSearch').onclick=async()=>{
   const payload=type==='news'?{topic:q}:{q,lang:$('lang').value};
   const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const d=await r.json();if(!r.ok)throw Error(d.error||'تلاش ناکام');
-  const items=type==='news'?(d.articles||[]).map(a=>({title:a.title,source:a.domain,url:a.url,content:a.summary||('خبر کی سرخی اور دستیاب خلاصہ۔ اصل مضمون کھول کر مکمل متن دیکھیں۔'),license:'News article; cite original publisher'})):(d.results||[]);
+  const items=type==='news'?(d.articles||[]).map(a=>({title:a.title,source:a.domain,url:a.url,content:a.summary||('خبر کی سرخی۔ اصل مضمون کھول کر مکمل متن دیکھیں۔'),license:'News article; cite original publisher'})):(d.results||[]);
   showSourceResults(items,type);$('sourceStatus').textContent='تلاش مکمل: '+items.length+' نتائج۔ '+(d.note||'');
  }catch(e){$('sourceStatus').textContent='تلاش میں مسئلہ: '+e.message}
  finally{b.disabled=false}
