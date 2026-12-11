@@ -2,15 +2,14 @@ export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
  if(req.method!=='POST')return res.status(405).json({ok:false,error:'POST only'});
  let body=req.body||{};if(typeof body==='string'){try{body=JSON.parse(body)}catch{return res.status(400).json({ok:false,error:'درست JSON بھیجیں'});}}
- const topic=String(body.topic||'').trim().slice(0,2000);
- if(!topic)return res.status(400).json({ok:false,error:'موضوع خالی ہے'});
+ const topic=String(body.topic||'auto').trim().slice(0,2000)||'auto';
  const duration=['1','2','3','4','5'].includes(String(body.duration))?String(body.duration):'2';
- const inputs={topic,mode:body.mode==='story'?'story':'facts',lang:body.lang==='en'?'en':'ur',duration,quality:body.quality==='high'?'high':'standard',format:body.format==='portrait'?'portrait':'landscape'};
+ const inputs={topic,mode:body.mode==='story'?'story':'facts',lang:body.lang==='en'?'en':'ur',duration,quality:body.quality==='high'?'high':'standard',format:body.format==='portrait'?'portrait':'landscape',style:body.style==='real_news'?'real_news':'cartoon3d'};
  const repo=process.env.GH_REPO||'shakeel098kpk/Free-video',token=process.env.GH_TOKEN;
  if(!token)return res.status(503).json({ok:false,error:'Vercel میں GH_TOKEN موجود نہیں۔ پرانی ویڈیو API کی سیٹنگز چیک کریں۔'});
  try{
   const r=await fetch('https://api.github.com/repos/'+repo+'/actions/workflows/studio-video.yml/dispatches',{method:'POST',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','Content-Type':'application/json','User-Agent':'free-video-ai-studio'},body:JSON.stringify({ref:'main',inputs})});
-  if(r.status===204)return res.status(200).json({ok:true,workflow:'studio-video.yml',inputs:{mode:inputs.mode,lang:inputs.lang,duration:inputs.duration,quality:inputs.quality}});
+  if(r.status===204)return res.status(200).json({ok:true,workflow:'studio-video.yml',inputs:{mode:inputs.mode,lang:inputs.lang,duration:inputs.duration,quality:inputs.quality,style:inputs.style}});
   const detail=await r.text();
   if(r.status===404)return res.status(503).json({ok:false,error:'AI Studio کا نیا ورک فلو ابھی Free-video کی main برانچ میں فعال نہیں۔ پہلے انجن کی Draft PR منظور اور merge کرنا ہوگی۔'});
   return res.status(502).json({ok:false,status:r.status,detail:detail.slice(0,1000)});
