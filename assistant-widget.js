@@ -26,7 +26,7 @@
  function speak(t){if(!('speechSynthesis'in window))return;stopMic();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ur-PK';const v=speechSynthesis.getVoices().find(x=>/^ur(-|$)/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}
  async function startJob(j){
   const studio=['studio','youtube','story'].includes(j.kind),endpoint=studio?'/api/studio-start':'/api/start';
-  const payload=studio?{topic:j.topic,mode:j.mode==='story'?'story':'facts',lang:j.lang==='en'?'en':'ur',duration:j.duration||$('fv-ai-duration').value,format:j.format||$('fv-ai-format').value,quality:j.quality||'standard',style:j.style||$('fv-ai-style').value}:j;
+  const payload=studio?{topic:j.topic,mode:['story','poetry'].includes(j.mode)?j.mode:'facts',lang:j.lang==='en'?'en':'ur',duration:j.duration||$('fv-ai-duration').value,format:j.format||$('fv-ai-format').value,quality:j.quality||'standard',style:j.style||$('fv-ai-style').value,source_context:j.source_context||''}:j;
   status('ویڈیو بنانے کی درخواست GitHub Actions کو بھیجی جا رہی ہے...');
   const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),d=await r.json();
   if(!r.ok||!d.ok)throw Error(d.error||d.detail||('HTTP '+r.status));
