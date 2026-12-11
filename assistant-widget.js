@@ -9,6 +9,59 @@
  '#fv-ai-controls{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}#fv-ai-controls button{flex:1;min-width:88px}#fv-ai-controls .go{background:#15965b}#fv-ai-status{padding:0 10px 8px;color:#ffd166;min-height:24px;white-space:pre-wrap}'+
  '#fv-ai-options{display:flex;gap:7px;padding:0 10px 8px}#fv-ai-options label{flex:1;color:#b8c7d6;font-size:12px}#fv-ai-options select{width:100%;background:#0c1520;color:#fff;border:1px solid #52677d;border-radius:7px;padding:6px}@media(max-width:480px){#fv-ai-panel{right:8px;bottom:72px;width:calc(100vw - 16px)}}';
  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+ /* Add a separate voice-typing control beneath every ordinary text field.
+    Fields that already have a dedicated microphone are intentionally skipped. */
+ const voiceCss=document.createElement('style');
+ voiceCss.textContent='.fv-field-voice{display:flex;gap:7px;align-items:center;margin:6px 0 10px;width:100%;flex-wrap:wrap}.fv-field-voice button{width:100%;border:1px solid #7655b5;border-radius:9px;background:#39275b;color:#fff;padding:9px 12px;font:600 14px system-ui;cursor:pointer}.fv-field-voice button.listening{background:#a32646}.fv-field-voice small{display:block;color:#aebed0;font:12px/1.5 system-ui}';
+ document.head.appendChild(voiceCss);
+ const existingMicFields=new Set(['yt-topic','rl-topic','ai-chat-input','fv-ai-input']);
+ function voiceLanguage(field){
+  const candidates=field.id==='yt-topic'?'yt-lang':field.id==='rl-topic'?'rl-lang':
+   field.id==='tc-topic'?'tc-lang':field.id==='director-topic'?'director-lang':
+   field.id==='topic'||field.id==='sourceQuery'?'lang':'';
+  const selector=candidates&&document.getElementById(candidates);
+  return selector&&selector.value==='en'?'en-US':'ur-PK';
+ }
+ function addVoiceTyping(field){
+  if(!field||existingMicFields.has(field.id)||field.dataset.voiceTyping==='ready')return;
+  if(field.disabled||field.readOnly||field.type==='password'||field.type==='email'||field.type==='url'||field.type==='number')return;
+  field.dataset.voiceTyping='ready';
+  const wrap=document.createElement('div');wrap.className='fv-field-voice';
+  const button=document.createElement('button');button.type='button';button.textContent='🎙️ بول کر لکھیں';
+  const status=document.createElement('small');status.setAttribute('aria-live','polite');
+  wrap.append(button,status);
+  const holder=field.closest('label')||field;
+  holder.parentNode.insertBefore(wrap,holder.nextSibling);
+  let rec=null;
+  button.addEventListener('click',()=>{
+   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+   if(!SR){status.textContent='اس براؤزر میں وائس ٹائپنگ دستیاب نہیں۔ Chrome میں آزمائیں۔';return}
+   if(rec){try{rec.stop()}catch(e){}return}
+   const r=new SR();rec=r;r.lang=voiceLanguage(field);r.continuous=false;r.interimResults=true;
+   const start=field.selectionStart??field.value.length,end=field.selectionEnd??field.value.length;
+   const before=field.value.slice(0,start),after=field.value.slice(end);
+   button.classList.add('listening');button.textContent='⏹ بولنا مکمل کریں';status.textContent='بولیں، آپ کی آواز اسی خانے میں لکھی جائے گی...';
+   r.onresult=e=>{
+    let finalText='', interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+     if(e.results[i].isFinal)finalText+=e.results[i][0].transcript;
+     else interim+=e.results[i][0].transcript;
+    }
+    field.value=before+(finalText||interim)+after;
+    field.dispatchEvent(new Event('input',{bubbles:true}));
+    if(finalText){const pos=before.length+finalText.length;try{field.setSelectionRange(pos,pos)}catch(err){}}
+   };
+   r.onerror=e=>{status.textContent=e.error==='not-allowed'?'مائیک کی اجازت دیں۔':'وائس ٹائپنگ میں مسئلہ: '+e.error};
+   r.onend=()=>{if(rec===r)rec=null;button.classList.remove('listening');button.textContent='🎙️ بول کر لکھیں';if(!status.textContent||status.textContent.includes('بولیں،'))status.textContent=field.value.trim()?'آواز لکھ دی گئی ہے۔ ضرورت ہو تو متن درست کرلیں۔':'آواز موصول نہیں ہوئی، دوبارہ کوشش کریں۔'};
+   try{r.start()}catch(e){rec=null;button.classList.remove('listening');button.textContent='🎙️ بول کر لکھیں';status.textContent='مائیک شروع نہیں ہو سکا۔'}
+  });
+ }
+ function scanVoiceFields(root=document){
+  root.querySelectorAll('textarea,input:not([type]),input[type=text],input[type=search]').forEach(addVoiceTyping);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>scanVoiceFields());else scanVoiceFields();
+ new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1){if(node.matches?.('textarea,input:not([type]),input[type=text],input[type=search]'))addVoiceTyping(node);scanVoiceFields(node)}}))).observe(document.documentElement,{childList:true,subtree:true});
+
  const panel=document.createElement('section');panel.id='fv-ai-panel';panel.setAttribute('aria-label','ہر صفحے کا اردو AI اسسٹنٹ');
  panel.innerHTML='<div id="fv-ai-head"><span>🎙️ اردو AI اسسٹنٹ</span><button id="fv-ai-close" type="button">بند کریں</button></div>'+
  '<div id="fv-ai-messages"><div class="fv-ai-msg fv-ai-bot">السلام علیکم! مجھے اپنا موضوع بتائیں۔ آپ کہیں گے تو میں تازہ خبریں تلاش کرکے یا آپ کے دیے ہوئے موضوع پر ویڈیو بنانے کی درخواست خود شروع کر دوں گا۔</div></div>'+
