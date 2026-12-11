@@ -144,8 +144,13 @@
       <option value="tech">ٹیکنالوجی سبق</option>
     </select>
     <select id="director-lang"><option value="ur">اردو</option><option value="en">English</option></select>
-    <div class="ai-actions"><button id="director-plan" class="purple">✨ مکمل AI پلان بنائیں</button><button id="director-use" class="primary">یہ موضوع یوٹیوب والے خانے میں بھیجیں</button></div>
+    <h3>ویڈیو پروڈکشن کی سیٹنگز</h3>
+    <select id="director-minutes"><option value="1">1 منٹ</option><option value="2" selected>2 منٹ</option><option value="3">3 منٹ</option><option value="4">4 منٹ</option><option value="5">5 منٹ</option></select>
+    <select id="director-format"><option value="landscape" selected>افقی 16:9 — یوٹیوب</option><option value="portrait">عمودی 9:16 — موبائل</option></select>
+    <select id="director-quality"><option value="standard" selected>معیاری کوالٹی</option><option value="high">ہائی کوالٹی</option></select>
+    <div class="ai-actions"><button id="director-research" class="purple">🔎 تازہ خبریں اور ذرائع تلاش کریں</button><button id="director-plan" class="purple">✨ مکمل AI پلان بنائیں</button><button id="director-start" class="primary">🎬 AI اسٹوڈیو سے ویڈیو بنائیں</button><button id="director-use">موضوع پرانے یوٹیوب خانے میں بھیجیں</button></div>
     <div id="director-status" class="ai-status"></div>
+    <div id="director-news" class="ai-plan"></div>
     <div id="director-plan-output" class="ai-plan"></div>
   </div>
   <div class="ai-card">
@@ -377,6 +382,7 @@ $('tc-go').onclick = () => {
 // Integrated AI Director and Urdu assistant (same page; existing video tabs stay intact).
 const directorHistory = [];
 let aiRecognition = null;
+let directorResearch = [];
 function aiAdd(role, text) {
   const el = document.createElement('div');
   el.className = 'ai-message ' + role;
@@ -390,9 +396,9 @@ async function requestPlan() {
   const btn = $('director-plan'); btn.disabled = true;
   $('director-status').textContent = 'AI آپ کی کہانی اور سینز کا پلان تیار کر رہا ہے...';
   $('director-plan-output').textContent = '';
-  const prompt = 'اس ویڈیو کے لیے مکمل پروڈکشن پلان تیار کریں۔ موضوع: ' + topic +
+  const sourceText = directorResearch.length ? '\\n\\nتازہ تحقیق کے ذرائع: ' + directorResearch.map(x => x.title + ' (' + x.domain + ') ' + x.url).join(' | ') : '';\n  const prompt = 'اس ویڈیو کے لیے مکمل پروڈکشن پلان تیار کریں۔ موضوع: ' + topic +
     '۔ قسم: ' + $('director-kind').value + '۔ زبان: ' + $('director-lang').value +
-    '۔ واضح عنوان، 3 سیکنڈ کا مضبوط آغاز، 6 سے 10 سینز، ہر سین کا وائس اوور، متعلقہ بصری/ویڈیو شاٹ کی تجویز، اختتام، یوٹیوب تفصیل اور 5 سے 10 ہیش ٹیگز دیں۔ غیر یقینی خبر کو حقیقت بنا کر پیش نہ کریں؛ جس بات کی تصدیق نہیں اسے واضح طور پر غیر مصدقہ لکھیں۔ صرف منصوبہ دیں، ویڈیو شروع نہ کریں۔';
+    '۔ واضح عنوان، 3 سیکنڈ کا مضبوط آغاز، 6 سے 10 سینز، ہر سین کا وائس اوور، متعلقہ حقیقی ویڈیو شاٹ اور AI تصویر کی تجویز، اختتام، یوٹیوب تفصیل اور 5 سے 10 ہیش ٹیگز دیں۔ خبر ہو تو صرف دیے گئے ذرائع کے مطابق لکھیں، کم از کم دو آزاد ذرائع سے تصدیق نہ ہو تو غیر مصدقہ لکھیں۔ ذرائع کے لنک آخر میں شامل کریں۔ صرف منصوبہ دیں، ویڈیو شروع نہ کریں۔' + sourceText;
   try {
     const r = await fetch('/api/assistant', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'plan',messages:[{role:'user',content:prompt}]})});
     const d = await r.json();
@@ -403,6 +409,56 @@ async function requestPlan() {
   finally { btn.disabled = false; }
 }
 $('director-plan').onclick = requestPlan;
+
+$('director-research').onclick = async () => {
+  const topic = $('director-topic').value.trim();
+  if (!topic) { $('director-status').textContent = 'پہلے موضوع لکھیں۔'; return; }
+  const btn = $('director-research'); btn.disabled = true;
+  $('director-status').textContent = 'گزشتہ 7 دن کی خبروں کے ذرائع تلاش ہو رہے ہیں...';
+  $('director-news').textContent = '';
+  directorResearch = [];
+  try {
+    const r = await fetch('/api/research', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic})});
+    const d = await r.json();
+    if (!r.ok) throw Error(d.error || ('HTTP ' + r.status));
+    directorResearch = Array.isArray(d.articles) ? d.articles : [];
+    if (!directorResearch.length) {
+      $('director-news').textContent = 'اس موضوع پر تازہ مضامین نہیں ملے۔ اسے تازہ خبر کے طور پر پیش نہ کریں؛ پس منظر کی معلومات استعمال کریں۔';
+    } else {
+      const head = document.createElement('div');
+      head.textContent = 'تازہ مضامین: ' + directorResearch.length + ' — یہ ابتدائی تلاش ہے، حتمی حقائق کی تصدیق نہیں۔';
+      $('director-news').appendChild(head);
+      directorResearch.forEach(item => {
+        const p = document.createElement('p');
+        const a = document.createElement('a');
+        a.href = item.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.textContent = item.title + ' — ' + item.domain;
+        p.appendChild(a); $('director-news').appendChild(p);
+      });
+    }
+    $('director-status').textContent = 'تحقیق مکمل۔ ذرائع: ' + directorResearch.length + '۔ ویڈیو میں شامل کرنے سے پہلے اصل مضامین دیکھیں۔';
+  } catch(e) { $('director-status').textContent = 'خبر تلاش کرنے میں مسئلہ: ' + e.message; }
+  finally { btn.disabled = false; }
+};
+
+$('director-start').onclick = async () => {
+  const topic = $('director-topic').value.trim();
+  if (!topic) { $('director-status').textContent = 'پہلے موضوع لکھیں۔'; return; }
+  const btn = $('director-start'); btn.disabled = true;
+  $('director-status').textContent = 'AI اسٹوڈیو ویڈیو بنانے کی درخواست بھیج رہا ہے...';
+  try {
+    const r = await fetch('/api/studio-start', {method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({topic,mode:$('director-kind').value==='story'?'story':'facts',
+        lang:$('director-lang').value,duration:$('director-minutes').value,
+        format:$('director-format').value,quality:$('director-quality').value})});
+    const d = await r.json();
+    if (!r.ok || !d.ok) throw Error(d.error || d.detail || ('HTTP ' + r.status));
+    $('director-status').textContent = 'درخواست GitHub Actions کو بھیج دی گئی۔ ویڈیو مکمل ہونے پر GitHub Releases میں آئے گی۔';
+  } catch(e) {
+    $('director-status').textContent = 'اسٹوڈیو ابھی فعال نہیں: ' + e.message + '۔ انجن ورک فلو کو مرکزی برانچ میں فعال کرنا ضروری ہے۔';
+  } finally { btn.disabled = false; }
+};
+
 $('director-use').onclick = () => {
   const topic = $('director-topic').value.trim();
   if (!topic) { $('director-status').textContent = 'پہلے موضوع لکھیں۔'; return; }
@@ -424,6 +480,13 @@ async function aiSend() {
     const answer = d.reply || 'جواب موصول نہیں ہوا۔';
     aiAdd('bot', answer); directorHistory.push({role:'assistant',content:answer});
     $('ai-chat-status').textContent = 'جواب تیار ہے۔ AI سروس: ' + (d.provider || 'نامعلوم');
+    if (d.video_job && d.video_job.topic) {
+      $('ai-chat-status').textContent += ' — ویڈیو بنانے کی درخواست بھیجی جا رہی ہے...';
+      const jobResponse = await fetch('/api/start', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d.video_job)});
+      const job = await jobResponse.json();
+      if (!jobResponse.ok || !job.ok) throw Error(job.detail || job.error || 'ویڈیو کی درخواست ناکام ہوئی');
+      $('ai-chat-status').textContent = 'AI نے ویڈیو بنانے کی درخواست بھیج دی۔ مکمل ہونے پر GitHub Releases میں ملے گی۔';
+    }
     if ('speechSynthesis' in window && $('ai-speak').checked) aiSpeak(answer);
   } catch(e) { $('ai-chat-status').textContent = 'AI رابطے کی خرابی: ' + e.message; }
   finally { $('ai-send').disabled = false; }
