@@ -9,7 +9,7 @@ export default async function handler(req, res) {
   const topic = String(body.topic || 'Pakistan latest news').replace(/[\r\n]+/g, ' ').trim().slice(0, 180) || 'Pakistan latest news';
   const seen = new Set();
   const articles = [];
-  const addArticle = (title, url, source, date, provider) => {
+  const addArticle = (title, url, source, date, provider, summary='') => {
     let parsed;
     try { parsed = new URL(String(url || '')); } catch { return; }
     if (!['https:', 'http:'].includes(parsed.protocol)) return;
@@ -18,7 +18,7 @@ export default async function handler(req, res) {
     if (!cleanTitle || !domain || seen.has(domain)) return;
     seen.add(domain);
     articles.push({ title: cleanTitle, domain, url: parsed.toString(),
-      date: String(date || '').slice(0, 32), provider });
+      date: String(date || '').slice(0, 32), provider, summary: String(summary || '').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim().slice(0,1600) });
   };
   const headers = { 'User-Agent': 'FreeVideo-AI-Studio/1.0' };
   let gdeltCount = 0, rssCount = 0;
@@ -34,7 +34,7 @@ export default async function handler(req, res) {
     if (response.ok) {
       const data = await response.json();
       for (const item of (Array.isArray(data.articles) ? data.articles : [])) {
-        addArticle(item.title, item.url, item.domain, item.seendate, 'GDELT');
+        addArticle(item.title, item.url, item.domain, item.seendate, 'GDELT', item.snippet || item.description || '');
       }
       gdeltCount = articles.length;
     }
@@ -64,7 +64,7 @@ export default async function handler(req, res) {
         const link = get('link');
         let host = '';
         try { host = new URL(link).hostname; } catch {}
-        addArticle(get('title'), link, get('source') || host, get('pubDate'), 'Google News RSS');
+        addArticle(get('title'), link, get('source') || host, get('pubDate'), 'Google News RSS', get('description'));
       }
     }
     rssCount = articles.length - gdeltCount;
