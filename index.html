@@ -445,10 +445,11 @@ $('director-research').onclick = async () => {
 };
 
 $('director-start').onclick = async () => {
-  const topic = $('director-topic').value.trim();
+  const typedTopic = $('director-topic').value.trim();
+  const kind = $('director-kind').value;
+  const topic = typedTopic || (kind === 'youtube' ? 'auto' : '');
   if (!topic) { $('director-status').textContent = 'پہلے موضوع لکھیں۔'; return; }
   const btn = $('director-start'); btn.disabled = true;
-  const kind = $('director-kind').value;
   $('director-status').textContent = kind === 'reel' || kind === 'tech'
     ? 'موجودہ ریل/ٹیک ویڈیو ورک فلو کو درخواست بھیج رہا ہے...'
     : 'AI اسٹوڈیو ویڈیو بنانے کی درخواست بھیج رہا ہے...';
