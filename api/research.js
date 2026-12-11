@@ -6,8 +6,7 @@ export default async function handler(req, res) {
     try { body = JSON.parse(body); }
     catch { return res.status(400).json({ error: 'درست JSON بھیجیں۔' }); }
   }
-  const topic = String(body.topic || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 180);
-  if (!topic) return res.status(400).json({ error: 'موضوع خالی ہے۔' });
+  const topic = String(body.topic || 'Pakistan latest news').replace(/[\r\n]+/g, ' ').trim().slice(0, 180) || 'Pakistan latest news';
   const seen = new Set();
   const articles = [];
   const addArticle = (title, url, source, date, provider) => {
