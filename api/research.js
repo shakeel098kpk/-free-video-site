@@ -59,7 +59,7 @@ export default async function handler(req, res) {
       for (const match of xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)) {
         const block = match[1];
         const get = tag => {
-          const found = block.match(new RegExp('<' + tag + '(?:\s+[^>]*)?>([\s\S]*?)<\/' + tag + '>', 'i'));
+          const found = block.match(new RegExp('<' + tag + '(?:\\s+[^>]*)?>([\\s\\S]*?)<\\/' + tag + '>', 'i'));
           return found ? decode(found[1]).trim() : '';
         };
         const link = get('link');
