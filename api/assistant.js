@@ -7,22 +7,22 @@ function parseModel(text){const s=text.indexOf('{'),e=text.lastIndexOf('}');if(s
 function cleanJob(j){if(!j||typeof j!=='object')return null;const kinds=['youtube','reel','tech'],topic=String(j.topic||'').trim().slice(0,500);if(!kinds.includes(j.kind)||!topic)return null;return {kind:j.kind,topic,lang:j.lang==='en'?'en':'ur',mode:j.mode==='story'?'story':'facts',content:['joke','story','banter','moral','quiz'].includes(j.content)?j.content:'joke',duration:['15','30','60'].includes(String(j.duration))?String(j.duration):'30',channel:String(j.channel||'').slice(0,60)};}
 async function askGemini(messages,system){
  const prompt=system+'\n\nConversation:\n'+messages.map(m=>(m.role==='user'?'User: ':'Assistant: ')+m.content.slice(0,3000)).join('\n');
- const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key='+encodeURIComponent(process.env.GEMINI_API_KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}}),signal:AbortSignal.timeout(35000)});
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key='+encodeURIComponent(process.env.GEMINI_API_KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}}),signal:AbortSignal.timeout(20000)});
  const d=await r.json();if(!r.ok)throw Error('Gemini '+r.status+': '+(d.error?.message||'request failed'));
  return d.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';
 }
 async function askGroq(messages,system){
  const headers={Authorization:'Bearer '+process.env.GROQ_API_KEY,'Content-Type':'application/json'};
- const listResponse=await fetch('https://api.groq.com/openai/v1/models',{headers,signal:AbortSignal.timeout(12000)});
+ const listResponse=await fetch('https://api.groq.com/openai/v1/models',{headers,signal:AbortSignal.timeout(5000)});
  let available=[];
  if(listResponse.ok){const catalog=await listResponse.json();available=Array.isArray(catalog.data)?catalog.data.map(m=>m.id).filter(Boolean):[];}
  const preferred=['llama-3.1-8b-instant','llama-3.3-70b-versatile','openai/gpt-oss-120b','qwen/qwen3.8-27b'];
- const candidates=available.length?preferred.filter(id=>available.includes(id)):preferred;
+ const nonChat=/(embed|guard|safety|whisper|speech|tts|image|audio|transcri|moderation)/i;\n const discovered=available.filter(id=>!nonChat.test(id));\n const candidates=available.length?[...preferred.filter(id=>available.includes(id)),...discovered.filter(id=>!preferred.includes(id))]:preferred;
  if(!candidates.length)throw Error('Groq: اس API Key کے لیے معروف چیٹ ماڈل دستیاب نہیں؛ Groq Models API میں دستیاب ماڈلز چیک کریں۔');
  const errors=[];
  for(const model of candidates.slice(0,3)){
   try{
-   const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers,body:JSON.stringify({model,response_format:{type:'json_object'},messages:[{role:'system',content:system},...messages.map(m=>({role:m.role,content:m.content.slice(0,3000)}))]}),signal:AbortSignal.timeout(30000)});
+   const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers,body:JSON.stringify({model,response_format:{type:'json_object'},messages:[{role:'system',content:system},...messages.map(m=>({role:m.role,content:m.content.slice(0,3000)}))]}),signal:AbortSignal.timeout(10000)});
    const d=await r.json();if(!r.ok)throw Error((d.error?.message||'request failed')+' (HTTP '+r.status+')');
    const answer=d.choices?.[0]?.message?.content||'';if(!answer)throw Error('خالی جواب');
    return answer;
