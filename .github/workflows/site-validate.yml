@@ -20,7 +20,9 @@ jobs:
           node --check assistant-widget.js
           node --input-type=module --check < api/assistant.js
           node --input-type=module --check < api/studio-start.js
+          node --input-type=module --check < api/start.js
           node --input-type=module --check < api/research.js
+          node --input-type=module --check < api/story-search.js
       - name: Check HTML parsing
         run: |
           python - <<'PY'
