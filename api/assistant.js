@@ -7,7 +7,7 @@ function parseModel(text){const s=text.indexOf('{'),e=text.lastIndexOf('}');if(s
 function cleanJob(j,messages){
  if(!j||typeof j!=='object')return null;
  const latestUser=[...messages].reverse().find(m=>m.role==='user');const history=String(latestUser?.content||'').toLowerCase();
- const kind=/فیس بک ریل|انسٹاگرام ریل|facebook reel|instagram reel|reel/.test(history)?'reel':
+ const kind=/فیس بک ریل|انسٹاگرام ریل|facebook reel|instagram reel|\\breel\\b/.test(history)?'reel':
             /ٹیکنالوجی سبق|technology lesson|tech lesson|پروفیسر کے انداز/.test(history)?'tech':'studio';
  const topic=String(j.topic||'').trim().slice(0,500);if(!topic)return null;
  return {kind,topic,lang:j.lang==='en'?'en':'ur',mode:['story','poetry'].includes(j.mode)?j.mode:'facts',
@@ -19,11 +19,7 @@ function cleanJob(j,messages){
  channel:String(j.channel||'').slice(0,60)};
 }
 async function askGemini(messages,system){
- const prompt=system+'
-
-Conversation:
-'+messages.map(m=>(m.role==='user'?'User: ':'Assistant: ')+m.content.slice(0,3000)).join('
-');
+ const prompt=system+'\\n\\nConversation:\\n'+messages.map(m=>(m.role==='user'?'User: ':'Assistant: ')+m.content.slice(0,3000)).join('\\n');
  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key='+encodeURIComponent(process.env.GEMINI_API_KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}}),signal:AbortSignal.timeout(20000)});
  const d=await r.json();if(!r.ok)throw Error('Gemini '+r.status+': '+(d.error?.message||'request failed'));
  return d.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';
@@ -42,8 +38,7 @@ async function askGroq(messages,system){
 export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');if(req.method!=='POST')return res.status(405).json({error:'POST only'});let body=req.body||{};if(typeof body==='string'){try{body=JSON.parse(body)}catch{return res.status(400).json({error:'درست JSON بھیجیں'});}}
  const messages=Array.isArray(body.messages)?body.messages.filter(m=>m&&['user','assistant'].includes(m.role)&&typeof m.content==='string').slice(-12):[];
- const defaults=body.defaults&&typeof body.defaults==='object'?body.defaults:{};const enriched=messages.slice();if(enriched.length&&defaults.style)enriched[enriched.length-1]={...enriched[enriched.length-1],content:enriched[enriched.length-1].content+'
-[Video defaults: style='+String(defaults.style).slice(0,20)+', duration='+String(defaults.duration||'2').slice(0,1)+' minutes, format='+String(defaults.format||'landscape').slice(0,12)+']'};
+ const defaults=body.defaults&&typeof body.defaults==='object'?body.defaults:{};const enriched=messages.slice();if(enriched.length&&defaults.style)enriched[enriched.length-1]={...enriched[enriched.length-1],content:enriched[enriched.length-1].content+'\\n[Video defaults: style='+String(defaults.style).slice(0,20)+', duration='+String(defaults.duration||'2').slice(0,1)+' minutes, format='+String(defaults.format||'landscape').slice(0,12)+']'};
  if(!messages.length)return res.status(400).json({error:'پیغام خالی ہے'});if(!process.env.GEMINI_API_KEY&&!process.env.GROQ_API_KEY)return res.status(503).json({error:'Vercel میں Gemini یا Groq کی API Key موجود نہیں۔'});
  const plan=body.task==='plan',system=plan?PLAN_SYSTEM:CHAT_SYSTEM,providers=[];if(process.env.GEMINI_API_KEY)providers.push(['Gemini',askGemini]);if(process.env.GROQ_API_KEY)providers.push(['Groq',askGroq]);
  const attempts=providers.map(async([name,call])=>{const raw=await call(enriched,system);if(!raw)throw Error(name+': خالی جواب');const data=parseModel(raw),reply=String(data.reply||'').slice(0,6000);if(!reply)throw Error(name+': خالی جواب');return {name,data,reply};});
