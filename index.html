@@ -415,7 +415,7 @@ $('director-research').onclick = async () => {
   const topic = $('director-topic').value.trim();
   if (!topic) { $('director-status').textContent = 'پہلے موضوع لکھیں۔'; return; }
   const btn = $('director-research'); btn.disabled = true;
-  $('director-status').textContent = 'گزشتہ 7 دن کی خبروں کے ذرائع تلاش ہو رہے ہیں...';
+  $('director-status').textContent = 'GDELT اور Google News RSS سے گزشتہ 7 دن کے مضامین تلاش ہو رہے ہیں...';
   $('director-news').textContent = '';
   directorResearch = [];
   try {
@@ -427,7 +427,7 @@ $('director-research').onclick = async () => {
       $('director-news').textContent = 'اس موضوع پر تازہ مضامین نہیں ملے۔ اسے تازہ خبر کے طور پر پیش نہ کریں؛ پس منظر کی معلومات استعمال کریں۔';
     } else {
       const head = document.createElement('div');
-      head.textContent = 'تازہ مضامین: ' + directorResearch.length + ' — یہ ابتدائی تلاش ہے، حتمی حقائق کی تصدیق نہیں۔';
+      head.textContent = 'تازہ مضامین: ' + directorResearch.length + ' — یہ GDELT اور Google News RSS کی ابتدائی تلاش ہے، حتمی حقائق کی تصدیق نہیں۔';
       $('director-news').appendChild(head);
       directorResearch.forEach(item => {
         const p = document.createElement('p');
