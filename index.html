@@ -396,7 +396,8 @@ async function requestPlan() {
   const btn = $('director-plan'); btn.disabled = true;
   $('director-status').textContent = 'AI آپ کی کہانی اور سینز کا پلان تیار کر رہا ہے...';
   $('director-plan-output').textContent = '';
-  const sourceText = directorResearch.length ? '\\n\\nتازہ تحقیق کے ذرائع: ' + directorResearch.map(x => x.title + ' (' + x.domain + ') ' + x.url).join(' | ') : '';\n  const prompt = 'اس ویڈیو کے لیے مکمل پروڈکشن پلان تیار کریں۔ موضوع: ' + topic +
+  const sourceText = directorResearch.length ? '\n\nتازہ تحقیق کے ذرائع: ' + directorResearch.map(x => x.title + ' (' + x.domain + ') ' + x.url).join(' | ') : '';
+  const prompt = 'اس ویڈیو کے لیے مکمل پروڈکشن پلان تیار کریں۔ موضوع: ' + topic +
     '۔ قسم: ' + $('director-kind').value + '۔ زبان: ' + $('director-lang').value +
     '۔ واضح عنوان، 3 سیکنڈ کا مضبوط آغاز، 6 سے 10 سینز، ہر سین کا وائس اوور، متعلقہ حقیقی ویڈیو شاٹ اور AI تصویر کی تجویز، اختتام، یوٹیوب تفصیل اور 5 سے 10 ہیش ٹیگز دیں۔ خبر ہو تو صرف دیے گئے ذرائع کے مطابق لکھیں، کم از کم دو آزاد ذرائع سے تصدیق نہ ہو تو غیر مصدقہ لکھیں۔ ذرائع کے لنک آخر میں شامل کریں۔ صرف منصوبہ دیں، ویڈیو شروع نہ کریں۔' + sourceText;
   try {
