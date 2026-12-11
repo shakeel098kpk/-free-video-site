@@ -7,7 +7,7 @@
  '.fv-ai-msg{white-space:pre-wrap;overflow-wrap:anywhere;padding:9px 11px;border-radius:12px;max-width:94%}.fv-ai-user{align-self:flex-start;background:#254d70}.fv-ai-bot{align-self:flex-end;background:#293b32}'+
  '#fv-ai-compose{padding:10px;border-top:1px solid #33485e}#fv-ai-input{width:100%;min-height:68px;resize:vertical;border:1px solid #52677d;border-radius:9px;padding:9px;background:#0c1520;color:#fff;font:inherit}'+
  '#fv-ai-controls{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}#fv-ai-controls button{flex:1;min-width:88px}#fv-ai-controls .go{background:#15965b}#fv-ai-status{padding:0 10px 8px;color:#ffd166;min-height:24px;white-space:pre-wrap}'+
- '#fv-ai-options{display:flex;gap:7px;padding:0 10px 8px}#fv-ai-options label{flex:1;color:#b8c7d6;font-size:12px}#fv-ai-options select{width:100%;background:#0c1520;color:#fff;border:1px solid #52677d;border-radius:7px;padding:6px}@media(max-width:480px){#fv-ai-panel{right:8px;bottom:72px;width:calc(100vw - 16px)}';
+ '#fv-ai-options{display:flex;gap:7px;padding:0 10px 8px}#fv-ai-options label{flex:1;color:#b8c7d6;font-size:12px}#fv-ai-options select{width:100%;background:#0c1520;color:#fff;border:1px solid #52677d;border-radius:7px;padding:6px}@media(max-width:480px){#fv-ai-panel{right:8px;bottom:72px;width:calc(100vw - 16px)}}';
  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
  const panel=document.createElement('section');panel.id='fv-ai-panel';panel.setAttribute('aria-label','ہر صفحے کا اردو AI اسسٹنٹ');
  panel.innerHTML='<div id="fv-ai-head"><span>🎙️ اردو AI اسسٹنٹ</span><button id="fv-ai-close" type="button">بند کریں</button></div>'+
