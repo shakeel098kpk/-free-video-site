@@ -29,14 +29,30 @@
   .clear { padding:12px 16px; font-size:16px; border:0; border-radius:10px; background:#334; color:#fff; }
   .mst { font-size:14px; color:#9fb3c8; min-height:22px; line-height:1.6; }
   @keyframes pulse { 0% { opacity:1; } 50% { opacity:.65; } 100% { opacity:1; } }
+
+  .box.aiwide { max-width:820px; }
+  .ai-card { background:#172536; border:1px solid #30465d; border-radius:14px; padding:14px; margin:12px 0; }
+  .ai-card textarea { min-height:90px; height:auto; background:#0e1a28; color:#fff; border:1px solid #40566d; }
+  .ai-actions { display:flex; flex-wrap:wrap; gap:8px; }
+  .ai-actions button { flex:1; min-width:120px; padding:12px; border:0; border-radius:9px; color:#fff; background:#315b83; font-size:15px; }
+  .ai-actions .primary { background:#15965b; }
+  .ai-actions .purple { background:#7544c8; }
+  .ai-status { min-height:24px; color:#ffd166; white-space:pre-wrap; line-height:1.7; }
+  #ai-chat { height:260px; overflow:auto; display:flex; flex-direction:column; gap:8px; padding:8px; background:#0d1926; border-radius:10px; }
+  .ai-message { white-space:pre-wrap; line-height:1.8; padding:10px 12px; border-radius:12px; max-width:95%; }
+  .ai-message.user { background:#254d70; align-self:flex-start; }
+  .ai-message.bot { background:#293b32; align-self:flex-end; }
+  .ai-plan { white-space:pre-wrap; line-height:1.9; background:#0d1b2b; border-radius:10px; padding:12px; }
 </style>
 </head>
 <body>
 <h1>Free-video</h1>
+<p class="hint" style="max-width:760px;margin:0 auto 14px;text-align:center">ویڈیو بنائیں، AI سے کہانی اور سینز کا منصوبہ بنوائیں، یا اسی صفحے پر اردو AI اسسٹنٹ سے بات کریں۔</p>
 <div class="tabs">
   <button class="on" data-tab="yt">یوٹیوب ویڈیو</button>
   <button data-tab="reel">فیس بک ریل</button>
   <button data-tab="tech">ٹیک سبق</button>
+  <button data-tab="director">✨ AI ڈائریکٹر / اسسٹنٹ</button>
 </div>
 
 <div class="box on" id="yt">
@@ -54,6 +70,20 @@
     <option value="ur">اردو</option>
     <option value="en">English</option>
   </select>
+  <h3>ویڈیو اسٹوڈیو کی سیٹنگز</h3>
+  <select id="yt-minutes">
+    <option value="1" selected>1 منٹ</option>
+    <option value="2">2 منٹ</option><option value="3">3 منٹ</option><option value="4">4 منٹ</option><option value="5">5 منٹ</option>
+  </select>
+  <select id="yt-format">
+    <option value="portrait" selected>عمودی 9:16 — موبائل</option>
+    <option value="landscape">افقی 16:9 — یوٹیوب</option>
+  </select>
+  <select id="yt-quality">
+    <option value="standard" selected>معیاری کوالٹی</option>
+    <option value="high">ہائی کوالٹی</option>
+  </select>
+  <div class="hint">نوٹ: 2–5 منٹ، افقی فارمیٹ اور ہائی کوالٹی کے لیے انجن کی نئی ورک فلو منظوری/فعال ہونا ضروری ہے۔ اس وقت 1 منٹ، عمودی، معیاری آپشن پرانا مستحکم طریقہ استعمال کرتا ہے۔</div>
   <button class="go" id="yt-go">ویڈیو بنائیں</button>
   <div class="msg" id="yt-msg"></div>
 </div>
@@ -99,6 +129,46 @@
   </select>
   <button class="go" id="tc-go">ٹیک سبق بنائیں</button>
   <div class="msg" id="tc-msg"></div>
+</div>
+
+
+<div class="box aiwide" id="director">
+  <div class="ai-card">
+    <h3>✨ AI ویڈیو ڈائریکٹر — کہانی اور مکمل پلان</h3>
+    <p class="hint">موضوع لکھیں۔ AI عنوان، مضبوط آغاز، سین بہ سین کہانی، وائس اوور، بصری تجاویز، اختتام اور ہیش ٹیگز تیار کرے گا۔ یہ منصوبہ تیار کرتا ہے؛ ویڈیو خودکار طور پر شروع نہیں کرتا۔</p>
+    <textarea id="director-topic" placeholder="مثلاً پاکستان کے ایک گاؤں میں ایک بچے نے ایسا کام کیا جس نے سب کو حیران کر دیا..."></textarea>
+    <select id="director-kind">
+      <option value="youtube">یوٹیوب نیوز / معلوماتی ویڈیو</option>
+      <option value="story">کہانی / کارٹون</option>
+      <option value="reel">فیس بک ریل</option>
+      <option value="tech">ٹیکنالوجی سبق</option>
+    </select>
+    <select id="director-lang"><option value="ur">اردو</option><option value="en">English</option></select>
+    <h3>ویڈیو پروڈکشن کی سیٹنگز</h3>
+    <select id="director-minutes"><option value="1">1 منٹ</option><option value="2" selected>2 منٹ</option><option value="3">3 منٹ</option><option value="4">4 منٹ</option><option value="5">5 منٹ</option></select>
+    <select id="director-format"><option value="landscape" selected>افقی 16:9 — یوٹیوب</option><option value="portrait">عمودی 9:16 — موبائل</option></select>
+    <select id="director-quality"><option value="standard" selected>معیاری کوالٹی</option><option value="high">ہائی کوالٹی</option></select>
+    <select id="director-style"><option value="cartoon3d" selected>3D کارٹون نیوز — اینیمیٹڈ کردار</option><option value="real_news">حقیقی نیوز — اصل فوٹیج اور ڈاکیومنٹری انداز</option></select>
+    <p class="hint">موضوع خالی چھوڑیں تو پاکستان کی تازہ خبریں خود تلاش کرکے ویڈیو کا موضوع منتخب کیا جائے گا۔</p>
+    <div class="ai-actions"><button id="director-research" class="purple">🔎 تازہ خبریں اور ذرائع تلاش کریں</button><button id="director-plan" class="purple">✨ مکمل AI پلان بنائیں</button><button id="director-start" class="primary">🎬 AI اسٹوڈیو سے ویڈیو بنائیں</button><button id="director-use">موضوع پرانے یوٹیوب خانے میں بھیجیں</button></div>
+    <div id="director-status" class="ai-status"></div>
+    <div id="director-news" class="ai-plan"></div>
+    <div id="director-plan-output" class="ai-plan"></div>
+  </div>
+  <div class="ai-card">
+    <h3>🎙️ اردو AI اسسٹنٹ</h3>
+    <p class="hint">ویڈیو کے آئیڈیاز، کہانی، ویب سائٹ کے استعمال اور عمومی سوالات پر بات کریں۔ مائیک دبانے پر بولیں؛ جواب لکھ کر بھی ملے گا۔ آواز براؤزر اور فون کی اردو TTS سپورٹ پر منحصر ہے۔</p>
+    <div id="ai-chat"><div class="ai-message bot">السلام علیکم! میں آپ کی ویڈیو بنانے میں مدد کے لیے حاضر ہوں۔ آپ اپنا خیال بتائیں۔</div></div>
+    <textarea id="ai-chat-input" placeholder="یہاں اپنا سوال یا ویڈیو کا خیال لکھیں..."></textarea>
+    <label class="hint"><input type="checkbox" id="ai-speak" checked> جواب اردو آواز میں بھی سنائیں (اگر فون میں اردو آواز دستیاب ہو)</label>
+    <div class="ai-actions"><button id="ai-mic">🎤 بول کر بتائیں</button><button id="ai-send" class="primary">پیغام بھیجیں</button><button id="ai-stop">آواز بند کریں</button><button id="ai-clear">چیٹ صاف کریں</button></div>
+    <div id="ai-chat-status" class="ai-status"></div>
+  </div>
+  <div class="ai-card">
+    <h3>موجودہ ویڈیو بنانے کے صفحات</h3>
+    <p class="hint">یوٹیوب ویڈیو، فیس بک ریل اور ٹیک سبق کے پرانے طریقے اسی صفحے کے اوپر موجود ہیں۔ AI پلان بننے کے بعد موضوع کو یوٹیوب والے خانے میں منتقل کیا جا سکتا ہے۔</p>
+    <p><a href="https://github.com/shakeel098kpk/Free-video/releases" target="_blank" rel="noopener">تیار ویڈیوز اور ریلیزز دیکھیں</a></p>
+  </div>
 </div>
 
 <script>
@@ -253,6 +323,10 @@ document.querySelectorAll('.tabs button').forEach(b => {
   };
 });
 
+async function sendStudioFromLegacy(topic, mode, lang, duration, format, quality, style, msgId) {
+  const msg=$(msgId);msg.textContent='AI ویڈیو ورک فلو کو درخواست بھیجی جا رہی ہے...';
+  try{const r=await fetch('/api/studio-start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,mode,lang,duration,format,quality,style})});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||d.detail||r.status);msg.textContent='درخواست شروع ہوگئی۔ ویڈیو GitHub Releases میں ملے گی۔'}catch(e){msg.textContent='خرابی: '+e.message}
+}
 async function send(payload, msgId, waitText) {
   const msg = $(msgId);
   msg.textContent = 'بھیج رہا ہوں...';
@@ -273,12 +347,18 @@ async function send(payload, msgId, waitText) {
   }
 }
 
-$('yt-go').onclick = () => {
+$('yt-go').onclick = async () => {
   mics.forEach(m => m.stop());
   const topic = $('yt-topic').value.trim();
   if (!topic) { $('yt-msg').textContent = 'پہلے ٹاپک لکھیں یا بول کر بتائیں'; return; }
-  send({ kind: 'youtube', topic, mode: $('yt-mode').value, lang: $('yt-lang').value },
-       'yt-msg', 'ویڈیو بننا شروع ہو گئی۔ تقریباً دس سے پندرہ منٹ لگیں گے۔');
+  const msg = $('yt-msg'); msg.textContent = 'AI اسٹوڈیو کو ویڈیو کی درخواست بھیجی جا رہی ہے...';
+  try {
+    const r = await fetch('/api/studio-start', {method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({topic,mode:$('yt-mode').value,lang:$('yt-lang').value,duration:$('yt-minutes').value,
+        format:$('yt-format').value,quality:$('yt-quality').value,style:'cartoon3d'})});
+    const d = await r.json(); if (!r.ok || !d.ok) throw Error(d.error || d.detail || r.status);
+    msg.textContent = 'درخواست شروع ہوگئی۔ تیار ویڈیو GitHub Releases میں ملے گی۔';
+  } catch(e) { msg.textContent = 'خرابی: ' + e.message; }
 };
 
 $('rl-go').onclick = () => {
@@ -301,6 +381,171 @@ $('tc-go').onclick = () => {
   send({ kind: 'tech', topic, lang: $('tc-lang').value },
        'tc-msg', 'ٹیک سبق بننا شروع ہو گیا۔ پہلی بار پروفیسر کی تصویر بننے میں زیادہ وقت لگے گا، عام طور پر پندرہ سے تیس منٹ۔');
 };
+
+
+// Integrated AI Director and Urdu assistant (same page; existing video tabs stay intact).
+const directorHistory = [];
+let aiRecognition = null;
+let directorResearch = [];
+function aiAdd(role, text) {
+  const el = document.createElement('div');
+  el.className = 'ai-message ' + role;
+  el.textContent = text;
+  $('ai-chat').appendChild(el);
+  $('ai-chat').scrollTop = $('ai-chat').scrollHeight;
+}
+async function requestPlan() {
+  const topic = $('director-topic').value.trim() || 'Pakistan latest news';
+  const btn = $('director-plan'); btn.disabled = true;
+  $('director-status').textContent = 'AI آپ کی کہانی اور سینز کا پلان تیار کر رہا ہے...';
+  $('director-plan-output').textContent = '';
+  const sourceText = directorResearch.length ? '\n\nتازہ تحقیق کے ذرائع: ' + directorResearch.map(x => x.title + ' (' + x.domain + ') ' + x.url).join(' | ') : '';
+  const prompt = 'اس ویڈیو کے لیے مکمل پروڈکشن پلان تیار کریں۔ موضوع: ' + topic +
+    '۔ قسم: ' + $('director-kind').value + '۔ زبان: ' + $('director-lang').value +
+    '۔ واضح عنوان، 3 سیکنڈ کا مضبوط آغاز، 6 سے 10 سینز، ہر سین کا وائس اوور، متعلقہ حقیقی ویڈیو شاٹ اور AI تصویر کی تجویز، اختتام، یوٹیوب تفصیل اور 5 سے 10 ہیش ٹیگز دیں۔ خبر ہو تو صرف دیے گئے ذرائع کے مطابق لکھیں، کم از کم دو آزاد ذرائع سے تصدیق نہ ہو تو غیر مصدقہ لکھیں۔ ذرائع کے لنک آخر میں شامل کریں۔ صرف منصوبہ دیں، ویڈیو شروع نہ کریں۔' + sourceText;
+  try {
+    const r = await fetch('/api/assistant', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'plan',messages:[{role:'user',content:prompt}]})});
+    const d = await r.json();
+    if (!r.ok) throw Error(d.error || ('HTTP ' + r.status));
+    $('director-plan-output').textContent = d.reply || 'AI نے خالی منصوبہ دیا۔';
+    $('director-status').textContent = 'منصوبہ تیار ہوگیا۔ AI سروس: ' + (d.provider || 'نامعلوم');
+  } catch(e) { $('director-status').textContent = 'AI پلان کی خرابی: ' + e.message; }
+  finally { btn.disabled = false; }
+}
+$('director-plan').onclick = requestPlan;
+
+$('director-research').onclick = async () => {
+  const topic = $('director-topic').value.trim() || 'auto';
+  const btn = $('director-research'); btn.disabled = true;
+  $('director-status').textContent = 'GDELT اور Google News RSS سے گزشتہ 7 دن کے مضامین تلاش ہو رہے ہیں...';
+  $('director-news').textContent = '';
+  directorResearch = [];
+  try {
+    const r = await fetch('/api/research', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic})});
+    const d = await r.json();
+    if (!r.ok) throw Error(d.error || ('HTTP ' + r.status));
+    directorResearch = Array.isArray(d.articles) ? d.articles : [];
+    if (!directorResearch.length) {
+      $('director-news').textContent = 'اس موضوع پر تازہ مضامین نہیں ملے۔ اسے تازہ خبر کے طور پر پیش نہ کریں؛ پس منظر کی معلومات استعمال کریں۔';
+    } else {
+      const head = document.createElement('div');
+      head.textContent = 'تازہ مضامین: ' + directorResearch.length + ' — یہ GDELT اور Google News RSS کی ابتدائی تلاش ہے، حتمی حقائق کی تصدیق نہیں۔';
+      $('director-news').appendChild(head);
+      directorResearch.forEach(item => {
+        const p = document.createElement('p');
+        const a = document.createElement('a');
+        a.href = item.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.textContent = item.title + ' — ' + item.domain;
+        p.appendChild(a); $('director-news').appendChild(p);
+      });
+    }
+    $('director-status').textContent = 'تحقیق مکمل۔ ذرائع: ' + directorResearch.length + '۔ ویڈیو میں شامل کرنے سے پہلے اصل مضامین دیکھیں۔';
+  } catch(e) { $('director-status').textContent = 'خبر تلاش کرنے میں مسئلہ: ' + e.message; }
+  finally { btn.disabled = false; }
+};
+
+$('director-start').onclick = async () => {
+  const typedTopic = $('director-topic').value.trim();
+  const kind = $('director-kind').value;
+  const topic = typedTopic || (kind === 'youtube' ? 'auto' : '');
+  if (!topic) { $('director-status').textContent = 'پہلے موضوع لکھیں۔'; return; }
+  const btn = $('director-start'); btn.disabled = true;
+  $('director-status').textContent = kind === 'reel' || kind === 'tech'
+    ? 'موجودہ ریل/ٹیک ویڈیو ورک فلو کو درخواست بھیج رہا ہے...'
+    : 'AI اسٹوڈیو ویڈیو بنانے کی درخواست بھیج رہا ہے...';
+  try {
+    const endpoint = (kind === 'reel' || kind === 'tech') ? '/api/start' : '/api/studio-start';
+    const payload = kind === 'reel'
+      ? {kind:'reel',topic,lang:$('director-lang').value,content:'story',duration:'30'}
+      : kind === 'tech'
+        ? {kind:'tech',topic,lang:$('director-lang').value}
+        : {topic,mode:kind==='story'?'story':'facts',lang:$('director-lang').value,
+           duration:$('director-minutes').value,format:$('director-format').value,quality:$('director-quality').value,style:$('director-style').value};
+    const r = await fetch(endpoint, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const d = await r.json();
+    if (!r.ok || (endpoint === '/api/studio-start' && !d.ok) || (endpoint === '/api/start' && !d.ok)) {
+      throw Error(d.error || d.detail || ('HTTP ' + r.status));
+    }
+    $('director-status').textContent = 'درخواست GitHub Actions کو بھیج دی گئی۔ ویڈیو مکمل ہونے پر GitHub Releases میں آئے گی۔';
+  } catch(e) {
+    $('director-status').textContent = 'ویڈیو کی درخواست ابھی مکمل نہیں ہو سکی: ' + e.message;
+  } finally { btn.disabled = false; }
+};
+
+$('director-use').onclick = () => {
+  const topic = $('director-topic').value.trim();
+  if (!topic) { $('director-status').textContent = 'پہلے موضوع لکھیں۔'; return; }
+  $('yt-topic').value = topic;
+  document.querySelector('[data-tab="yt"]').click();
+  $('yt-msg').textContent = 'موضوع یوٹیوب ویڈیو کے خانے میں منتقل ہوگیا۔ ویڈیو بنانے سے پہلے سیٹنگز دیکھ لیں۔';
+};
+async function aiSend() {
+  const value = $('ai-chat-input').value.trim();
+  if (!value) return;
+  $('ai-chat-input').value = '';
+  aiAdd('user', value); directorHistory.push({role:'user',content:value});
+  $('ai-chat-status').textContent = 'AI جواب تیار کر رہا ہے...';
+  $('ai-send').disabled = true;
+  try {
+    const r = await fetch('/api/assistant', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:directorHistory.slice(-12)})});
+    const d = await r.json();
+    if (!r.ok) throw Error(d.error || ('HTTP ' + r.status));
+    const answer = d.reply || 'جواب موصول نہیں ہوا۔';
+    aiAdd('bot', answer); directorHistory.push({role:'assistant',content:answer});
+    $('ai-chat-status').textContent = 'جواب تیار ہے۔ AI سروس: ' + (d.provider || 'نامعلوم');
+    if (d.video_job && d.video_job.topic) {
+      $('ai-chat-status').textContent += ' — ویڈیو بنانے کی درخواست بھیجی جا رہی ہے...';
+      const job = d.video_job;
+      const isLegacy = job.kind === 'reel' || job.kind === 'tech';
+      const endpoint = isLegacy ? '/api/start' : '/api/studio-start';
+      const payload = isLegacy ? job : {
+        topic: job.topic, mode: job.mode === 'story' ? 'story' : 'facts',
+        lang: job.lang === 'en' ? 'en' : 'ur',
+        duration: $('director-minutes').value || '2',
+        format: $('director-format').value || 'landscape',
+        quality: $('director-quality').value || 'standard',
+        style: $('director-style').value || 'cartoon3d'
+      };
+      const jobResponse = await fetch(endpoint, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      const result = await jobResponse.json();
+      if (!jobResponse.ok || !result.ok) throw Error(result.detail || result.error || 'ویڈیو کی درخواست ناکام ہوئی');
+      $('ai-chat-status').textContent = 'AI نے ویڈیو بنانے کی درخواست بھیج دی۔ مکمل ہونے پر GitHub Releases میں ملے گی۔';
+    }
+    if ('speechSynthesis' in window && $('ai-speak').checked) aiSpeak(answer);
+  } catch(e) { $('ai-chat-status').textContent = 'AI رابطے کی خرابی: ' + e.message; }
+  finally { $('ai-send').disabled = false; }
+}
+function aiSpeak(text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'ur-PK';
+  const v = speechSynthesis.getVoices().find(x => /^ur(-|$)/i.test(x.lang)); if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+$('ai-send').onclick = aiSend;
+$('ai-chat-input').addEventListener('keydown', e => { if(e.key==='Enter' && !e.shiftKey){e.preventDefault();aiSend();} });
+$('ai-stop').onclick = () => {
+  if (aiRecognition) { try { aiRecognition.stop(); } catch(e) {} aiRecognition = null; }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  $('ai-chat-status').textContent = 'مائیک اور آواز بند کر دی گئی۔';
+};
+$('ai-clear').onclick = () => {
+  directorHistory.length = 0;
+  $('ai-chat').innerHTML = '<div class="ai-message bot">چیٹ صاف ہوگئی۔ نیا سوال پوچھیں۔</div>';
+  $('ai-chat-status').textContent = '';
+};
+$('ai-mic').onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { $('ai-chat-status').textContent = 'اس براؤزر میں وائس ٹائپنگ دستیاب نہیں۔ Chrome میں آزمائیں۔'; return; }
+  if (aiRecognition) { try { aiRecognition.stop(); } catch(e) {} aiRecognition = null; $('ai-chat-status').textContent='مائیک بند ہوگیا۔'; return; }
+  const r = new SR(); aiRecognition = r; r.lang = 'ur-PK'; r.interimResults = true; r.continuous = false;
+  r.onresult = e => { let t=''; for(let i=e.resultIndex;i<e.results.length;i++) t += e.results[i][0].transcript; $('ai-chat-input').value=t; };
+  r.onerror = e => { $('ai-chat-status').textContent='مائیک کی خرابی: '+e.error; aiRecognition=null; };
+  r.onend = () => { if(aiRecognition===r) aiRecognition=null; };
+  try { r.start(); $('ai-chat-status').textContent='بولیں، آپ کی بات لکھی جا رہی ہے...'; } catch(e) { aiRecognition=null; $('ai-chat-status').textContent='مائیک شروع نہیں ہو سکا۔'; }
+};
+
 </script>
+<script src="/assistant-widget.js" defer></script>
 </body>
 </html>
