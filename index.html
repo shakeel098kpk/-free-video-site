@@ -70,6 +70,20 @@
     <option value="ur">اردو</option>
     <option value="en">English</option>
   </select>
+  <h3>ویڈیو اسٹوڈیو کی سیٹنگز</h3>
+  <select id="yt-minutes">
+    <option value="1" selected>1 منٹ — پرانا مستحکم طریقہ</option>
+    <option value="2">2 منٹ</option><option value="3">3 منٹ</option><option value="4">4 منٹ</option><option value="5">5 منٹ</option>
+  </select>
+  <select id="yt-format">
+    <option value="portrait" selected>عمودی 9:16 — موبائل</option>
+    <option value="landscape">افقی 16:9 — یوٹیوب</option>
+  </select>
+  <select id="yt-quality">
+    <option value="standard" selected>معیاری کوالٹی</option>
+    <option value="high">ہائی کوالٹی</option>
+  </select>
+  <div class="hint">نوٹ: 2–5 منٹ، افقی فارمیٹ اور ہائی کوالٹی کے لیے انجن کی نئی ورک فلو منظوری/فعال ہونا ضروری ہے۔ اس وقت 1 منٹ، عمودی، معیاری آپشن پرانا مستحکم طریقہ استعمال کرتا ہے۔</div>
   <button class="go" id="yt-go">ویڈیو بنائیں</button>
   <div class="msg" id="yt-msg"></div>
 </div>
@@ -326,8 +340,16 @@ $('yt-go').onclick = () => {
   mics.forEach(m => m.stop());
   const topic = $('yt-topic').value.trim();
   if (!topic) { $('yt-msg').textContent = 'پہلے ٹاپک لکھیں یا بول کر بتائیں'; return; }
+  const minutes = $('yt-minutes').value;
+  const format = $('yt-format').value;
+  const quality = $('yt-quality').value;
+  const basic = minutes === '1' && format === 'portrait' && quality === 'standard';
+  if (!basic) {
+    $('yt-msg').textContent = 'یہ جدید اسٹوڈیو سیٹنگز ابھی انجن کی نئی ورک فلو کے فعال ہونے کی منتظر ہیں۔ فی الحال 1 منٹ، عمودی، معیاری منتخب کریں تاکہ پرانا مستحکم ویڈیو طریقہ چلے۔';
+    return;
+  }
   send({ kind: 'youtube', topic, mode: $('yt-mode').value, lang: $('yt-lang').value },
-       'yt-msg', 'ویڈیو بننا شروع ہو گئی۔ تقریباً دس سے پندرہ منٹ لگیں گے۔');
+       'yt-msg', 'ویڈیو بننا شروع ہو گئی۔ تیار ہونے پر GitHub Releases میں ملے گی۔');
 };
 
 $('rl-go').onclick = () => {
