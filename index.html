@@ -72,7 +72,7 @@
   </select>
   <h3>ویڈیو اسٹوڈیو کی سیٹنگز</h3>
   <select id="yt-minutes">
-    <option value="1" selected>1 منٹ — پرانا مستحکم طریقہ</option>
+    <option value="1" selected>1 منٹ</option>
     <option value="2">2 منٹ</option><option value="3">3 منٹ</option><option value="4">4 منٹ</option><option value="5">5 منٹ</option>
   </select>
   <select id="yt-format">
@@ -323,6 +323,10 @@ document.querySelectorAll('.tabs button').forEach(b => {
   };
 });
 
+async function sendStudioFromLegacy(topic, mode, lang, duration, format, quality, style, msgId) {
+  const msg=$(msgId);msg.textContent='AI ویڈیو ورک فلو کو درخواست بھیجی جا رہی ہے...';
+  try{const r=await fetch('/api/studio-start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,mode,lang,duration,format,quality,style})});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||d.detail||r.status);msg.textContent='درخواست شروع ہوگئی۔ ویڈیو GitHub Releases میں ملے گی۔'}catch(e){msg.textContent='خرابی: '+e.message}
+}
 async function send(payload, msgId, waitText) {
   const msg = $(msgId);
   msg.textContent = 'بھیج رہا ہوں...';
@@ -352,7 +356,7 @@ $('yt-go').onclick = () => {
   const quality = $('yt-quality').value;
   const basic = minutes === '1' && format === 'portrait' && quality === 'standard';
   if (!basic) {
-    $('yt-msg').textContent = 'یہ جدید اسٹوڈیو سیٹنگز ابھی انجن کی نئی ورک فلو کے فعال ہونے کی منتظر ہیں۔ فی الحال 1 منٹ، عمودی، معیاری منتخب کریں تاکہ پرانا مستحکم ویڈیو طریقہ چلے۔';
+    $('yt-msg').textContent = 'تمام دورانیے، فارمیٹ اور کوالٹی نئے AI اسٹوڈیو انجن سے دستیاب ہیں۔';
     return;
   }
   send({ kind: 'youtube', topic, mode: $('yt-mode').value, lang: $('yt-lang').value },
@@ -500,7 +504,8 @@ async function aiSend() {
         lang: job.lang === 'en' ? 'en' : 'ur',
         duration: $('director-minutes').value || '2',
         format: $('director-format').value || 'landscape',
-        quality: $('director-quality').value || 'standard'
+        quality: $('director-quality').value || 'standard',
+        style: $('director-style').value || 'cartoon3d'
       };
       const jobResponse = await fetch(endpoint, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
       const result = await jobResponse.json();
@@ -542,5 +547,6 @@ $('ai-mic').onclick = () => {
 };
 
 </script>
+<script src="/assistant-widget.js" defer></script>
 </body>
 </html>
