@@ -18,4 +18,5 @@ function send(){const v=$('input').value.trim();if(v){$('input').value='';sendTe
 $('mic').onclick=()=>{voiceMode=!voiceMode;if(voiceMode){$('mic').textContent='⏹ وائس موڈ بند کریں';startRecognition()}else{stopRecognition();$('mic').textContent='🎤 وائس موڈ شروع کریں';status('وائس موڈ بند ہوگیا۔')}};
 $('stop').onclick=()=>{voiceMode=false;stopRecognition();if('speechSynthesis'in window)speechSynthesis.cancel();speaking=false;$('mic').textContent='🎤 وائس موڈ شروع کریں';status('سننا اور بولنا بند کر دیا گیا۔')};
 $('clear').onclick=()=>{$('chat').innerHTML='';history=[];$('job').innerHTML='';pendingJob=null;status('چیٹ صاف ہوگئی۔')};
-</script></body></html>
+</script><script src="/assistant-widget.js" defer></script>
+</body></html>
