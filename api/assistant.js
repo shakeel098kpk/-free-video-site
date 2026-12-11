@@ -6,7 +6,7 @@ Create a detailed, useful video plan in Urdu unless English is requested: title,
 function parseModel(text){const s=text.indexOf('{'),e=text.lastIndexOf('}');if(s<0||e<s)throw Error('AI نے درست JSON نہیں دیا');return JSON.parse(text.slice(s,e+1));}
 function cleanJob(j,messages){
  if(!j||typeof j!=='object')return null;
- const history=messages.filter(m=>m.role==='user').map(m=>m.content).join(' ').toLowerCase();
+ const latestUser=[...messages].reverse().find(m=>m.role==='user');const history=String(latestUser?.content||'').toLowerCase();
  const kind=/فیس بک ریل|انسٹاگرام ریل|facebook reel|instagram reel|reel/.test(history)?'reel':
             /ٹیکنالوجی سبق|technology lesson|tech lesson|پروفیسر کے انداز/.test(history)?'tech':'studio';
  const topic=String(j.topic||'').trim().slice(0,500);if(!topic)return null;
