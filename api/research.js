@@ -143,6 +143,38 @@ export default async function handler(req, res) {
     }));
   }
 
+
+    tasks.push(safe('arXiv research', async () => {
+      const u=new URL('https://export.arxiv.org/api/query');u.searchParams.set('search_query','all:'+topic);u.searchParams.set('start','0');u.searchParams.set('max_results','5');
+      const r=await fetch(u,{headers,signal:AbortSignal.timeout(18000)});if(!r.ok)throw Error('arXiv '+r.status);
+      const xml=await r.text();let n=0;
+      for(const m of xml.matchAll(/<entry>([\s\S]*?)<\/entry>/gi)){
+        const block=m[1];const get=tag=>{const z=block.match(new RegExp('<'+tag+'[^>]*>([\\s\\S]*?)</'+tag+'>','i'));return z?z[1].replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim():'';};
+        const title=get('title'),summary=get('summary'),id=get('id');if(!title||!id)continue;
+        add({title,url:id,domain:'arxiv.org',provider:'arXiv open research',date:get('published'),summary,source_type:'research',license:'مقالے کا اصل صفحہ اور متعلقہ لائسنس دیکھیں۔'});n++;
+      }return n;
+    }));
+    tasks.push(safe('PubMed research', async () => {
+      const u=new URL('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi');u.searchParams.set('db','pubmed');u.searchParams.set('term',topic);u.searchParams.set('retmode','json');u.searchParams.set('retmax','5');
+      const r=await fetch(u,{headers,signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('PubMed search '+r.status);
+      const d=await r.json();const ids=d.esearchresult?.idlist||[];if(!ids.length)return 0;
+      const v=new URL('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi');v.searchParams.set('db','pubmed');v.searchParams.set('id',ids.join(','));v.searchParams.set('rettype','abstract');v.searchParams.set('retmode','text');
+      const fr=await fetch(v,{headers,signal:AbortSignal.timeout(18000)});if(!fr.ok)throw Error('PubMed abstracts '+fr.status);
+      const txt=await fr.text();let n=0;
+      for(const id of ids){const match=txt.match(new RegExp('PMID:\\s*'+id+'[\\s\\S]*?(?=\\n\\s*\\nPMID:|$)'));const abstract=match?match[0].slice(0,2800):'PubMed record; open the source for its abstract and methods.';
+        add({title:'PubMed research record '+id,url:'https://pubmed.ncbi.nlm.nih.gov/'+id+'/',domain:'pubmed.ncbi.nlm.nih.gov',provider:'PubMed / NCBI',summary:abstract,source_type:'research',license:'صرف citation/abstract؛ مکمل مقالے کے حقوق ناشر کے ہو سکتے ہیں۔'});n++;}
+      return n;
+    }));
+    tasks.push(safe('NASA open media archive', async () => {
+      const u=new URL('https://images-api.nasa.gov/search');u.searchParams.set('q',topic);u.searchParams.set('media_type','image,video');
+      const r=await fetch(u,{headers,signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('NASA '+r.status);
+      const d=await r.json();let n=0;
+      for(const x of (d.collection?.items||[]).slice(0,5)){
+        const data=x.data?.[0]||{};const href=x.href||'';if(!data.title||!href)continue;
+        add({title:data.title,url:href,domain:'nasa.gov',provider:'NASA Image and Video Library',date:data.date_created,summary:String(data.description||'').slice(0,2200),source_type:'official_media',license:'NASA media use guidance and any third-party credit restrictions apply.'});n++;
+      }return n;
+    }));
+
   if (category === 'islamic') tasks.push(safe('AlQuran Cloud', async () => {
     const u='https://api.alquran.cloud/v1/search/'+encodeURIComponent(topic)+'/all/en';
     const r=await fetch(u,{headers,signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Quran API '+r.status);
