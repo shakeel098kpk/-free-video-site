@@ -88,6 +88,7 @@ function addMessage(role,text){const el=document.createElement('div');el.classNa
 function speak(text,lang){if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang==='en'?'en-US':'ur-PK';const voices=window.speechSynthesis.getVoices();const v=voices.find(x=>lang==='en'?/^en(-|_)/i.test(x.lang):/^ur(-|$)/i.test(x.lang));if(v)u.voice=v;window.speechSynthesis.speak(u)}
 function stopRecognition(which){const r=which==='story'?storyRecognition:assistantRecognition;if(r){try{r.stop()}catch(e){}if(which==='story')storyRecognition=null;else assistantRecognition=null}}
 function startDictation(which){
+ if(which==='story')selectedSource=null;
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){setStatus(which==='story'?'storyMicStatus':'assistantStatus','اس براؤزر میں آواز سے لکھنے کی سہولت دستیاب نہیں۔ Chrome میں مائیک کی اجازت دے کر آزمائیں۔');return}
  stopRecognition(which);const r=new SR();if(which==='story')storyRecognition=r;else assistantRecognition=r;
