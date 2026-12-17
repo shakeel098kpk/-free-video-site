@@ -137,7 +137,8 @@ function detectSearch(text){
  const t=text.toLowerCase();
  if(/غزل|ghazal/.test(t))return 'ghazal';
  if(/شعر|اشعار|شاعری|poem|poetry|verse/.test(t))return 'poetry';
- if(/خبر|خبریں|تازہ نیوز|news|headlines|current events/.test(t))return 'news';\n if(/کہانی|قصہ|story|tale/.test(t))return 'story';
+ if(/خبر|خبریں|تازہ نیوز|news|headlines|current events/.test(t))return 'news';
+ if(/کہانی|قصہ|story|tale/.test(t))return 'story';
  return '';
 }
 async function sendAssistant(fromVoice){
