@@ -23,6 +23,7 @@ jobs:
           node --input-type=module --check < api/start.js
           node --input-type=module --check < api/research.js
           node --input-type=module --check < api/story-search.js
+          node --input-type=module --check < api/creative-search.js
       - name: Check HTML parsing
         run: |
           python - <<'PY'
@@ -30,7 +31,7 @@ jobs:
           from pathlib import Path
           class Check(HTMLParser):
               pass
-          for name in ('index.html', 'ai-video-studio.html', 'ai-assistant.html'):
+          for name in ('index.html', 'legacy.html', 'ai-video-studio.html', 'ai-assistant.html'):
               parser = Check()
               parser.feed(Path(name).read_text(encoding='utf-8'))
               parser.close()
