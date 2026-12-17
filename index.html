@@ -101,7 +101,8 @@ function startDictation(which){
 }
 $('storyMic').onclick=()=>storyRecognition?stopRecognition('story'):startDictation('story');
 $('assistantMic').onclick=()=>assistantRecognition?stopRecognition('assistant'):startDictation('assistant');
-$('storyText').addEventListener('input',()=>{selectedSource=null});\n$('clearStory').onclick=()=>{selectedSource=null;$('storyText').value='';setStatus('storyMicStatus','متن صاف ہوگیا۔')};
+$('storyText').addEventListener('input',()=>{selectedSource=null});
+$('clearStory').onclick=()=>{selectedSource=null;$('storyText').value='';setStatus('storyMicStatus','متن صاف ہوگیا۔')};
 $('assistantStop').onclick=()=>{stopRecognition('assistant');if('speechSynthesis'in window)window.speechSynthesis.cancel();setStatus('assistantStatus','آواز بند ہوگئی۔')};
 
 function selectedMode(){const t=$('contentType').value;return t==='poetry'||t==='ghazal'?'poetry':(t==='story'||t==='dialogue')?'story':'facts'}
@@ -175,7 +176,7 @@ $('makeVideo').onclick=async()=>{
   })});
   const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||d.detail||('HTTP '+r.status));
   setStatus('videoStatus','درخواست کامیابی سے GitHub Actions کو بھیج دی گئی ہے۔ ویڈیو تیار ہونے پر Releases میں MP4 اور ساتھ ٹائٹل، تفصیل اور ہیش ٹیگز ملیں گے۔');
-  $('previewMeta').style.display='block';$('previewMeta').textContent='منتخب دورانیہ: '+$('duration').value+' منٹ\\nآواز: '+$('voiceLang').value+'\\nسب ٹائٹلز: '+($('voiceLang').value==='ur'?'English':'اردو')+'\\nویڈیو فارمیٹ: '+$('videoFormat').value+'\\nانداز: '+$('visualStyle').value;
+  $('previewMeta').style.display='block';$('previewMeta').textContent='منتخب دورانیہ: '+$('duration').value+' منٹ\nآواز: '+$('voiceLang').value+'\nسب ٹائٹلز: '+($('voiceLang').value==='ur'?'English':'اردو')+'\nویڈیو فارمیٹ: '+$('videoFormat').value+'\nانداز: '+$('visualStyle').value;
  }catch(e){setStatus('videoStatus','ویڈیو شروع نہیں ہو سکی: '+e.message)}
  finally{btn.disabled=false}
 };
