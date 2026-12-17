@@ -2,7 +2,7 @@ export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
  if(req.method!=='POST')return res.status(405).json({ok:false,error:'POST only'});
  let body=req.body||{};if(typeof body==='string'){try{body=JSON.parse(body)}catch{return res.status(400).json({ok:false,error:'درست JSON بھیجیں'});}}
- const topic=String(body.topic||'auto').trim().slice(0,2000)||'auto';
+ const topic=String(body.topic||'auto').trim().slice(0,12000)||'auto';
  const duration=['1','2','3','4','5'].includes(String(body.duration))?String(body.duration):'2';
  const mode=['story','poetry'].includes(body.mode)?body.mode:'facts';
  const content_type=['story','poetry','ghazal','dialogue','facts'].includes(body.content_type)?body.content_type:(mode==='poetry'?'poetry':mode==='story'?'story':'facts');
