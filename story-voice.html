@@ -53,11 +53,16 @@ button:disabled{opacity:.55;cursor:wait}
  const numberWords={'ایک':1,'دو':2,'تین':3,'چار':4,'پانچ':5,'one':1,'two':2,'three':3,'four':4,'five':5};
  function status(t){$('status').textContent=t}
  function parseRequest(command){
-  const normalized=command.replace(/[۰-۹]/g,d=>digitMap[d]);
+  const normalized=command.replace(/[۰-۹]/g,d=>digitMap[d]).replace(/\\s+/g,' ').trim();
   let duration=1;
-  const numeric=normalized.match(/\b([1-5])\s*(?:منٹ|منٹ|minute|minutes|min)\b/i);
+  const numeric=normalized.match(/(?:^|\\s)([1-5])\\s*(?:منٹ|minute|minutes|min)(?:\\s*کی)?(?=\\s|$)/i);
+  const spoken=normalized.match(/(?:^|\\s)(ایک|دو|تین|چار|پانچ)\\s*(?:منٹ|minute|minutes|min)(?:\\s*کی)?(?=\\s|$)/i);
   if(numeric)duration=Number(numeric[1]);
-  else {for(const [word,n] of Object.entries(numberWords)){if(new RegExp('(?:^|\\s)'+word+'\\s*(?:منٹ|منٹ|minute|minutes|min)?(?:\\s|$)','i').test(normalized)){duration=n;break;}}}
+  else if(spoken)duration=numberWords[spoken[1]]||1;
+  else {
+   const english=normalized.match(/\\b(one|two|three|four|five)\\s*(?:minutes?|min)\\b/i);
+   if(english)duration=numberWords[english[1].toLowerCase()]||1;
+  }
   let category='general';
   if(/غزل|ghazal/i.test(normalized))category='ghazal';
   else if(/شاعر|شاعری|شعر|نظم|poet|poetry|poem/i.test(normalized))category='poetry';
@@ -67,13 +72,14 @@ button:disabled{opacity:.55;cursor:wait}
   else if(/خبر|خبریں|تازہ|آج|today|latest|news/i.test(normalized))category='news';
   else if(/کہانی|قصہ|داستان|story|tale/i.test(normalized))category='story';
   let subject=normalized
-   .replace(/(?:مجھے|میرے لیے|براہ کرم|ذرا|ایک|کوئی بھی|کوئی|دنیا بھر سے|دنیا میں سے|تلاش کرکے|تلاش کر کے|تلاش کرو|تلاش کریں|ڈھونڈ کر|ڈھونڈو|بنا دو|بنا دیں|تیار کرو|تیار کریں|اسکرپٹ لکھو|اسکرپٹ بنا دو|اسکرپٹ دے دو|اسکرپٹ دیں|دے دیں|دے دو|چاہیے|please|find me|search for|write me|make me)/gi,' ')
-   .replace(/(?:^|\s)(?:ایک|دو|تین|چار|پانچ)\s*(?:منٹ|minutes?|min)(?:\s+کی)?(?=\s|$)/gi,' ')
-   .replace(/(?:^|\s)[1-5]\s*(?:منٹ|minutes?|min)(?:\s+کی)?(?=\s|$)/gi,' ')
-   .replace(/\s+/g,' ').trim();
-  const generic=/^(?:کوئی بھی|کوئی|کچھ بھی|دنیا بھر کی|حیرت انگیز|سبق آموز|ٹیکنالوجی|سائنس|اسلامی|کہانی|شاعری|غزل)?\s*$/i.test(subject);
+   .replace(/(?:^|\\s)(?:ایک|دو|تین|چار|پانچ)\\s*(?:منٹ|minutes?|minute|min)(?:\\s*کی)?(?=\\s|$)/gi,' ')
+   .replace(/(?:^|\\s)[1-5]\\s*(?:منٹ|minutes?|minute|min)(?:\\s*کی)?(?=\\s|$)/gi,' ')
+   .replace(/(?:مجھے|میرے لیے|براہ کرم|ذرا|کوئی بھی|کوئی|دنیا بھر سے|دنیا میں سے|تلاش کرکے|تلاش کر کے|تلاش کرو|تلاش کریں|ڈھونڈ کر|ڈھونڈو|بنا دو|بنا دیں|تیار کرو|تیار کریں|اسکرپٹ لکھو|اسکرپٹ بنا دو|اسکرپٹ دے دو|اسکرپٹ دیں|دے دیں|دے دو|چاہیے|کے بارے میں|کے متعلق|پر ایک اسکرپٹ|اسکرپٹ|لکھ کر|لکھیں|لکھو|please|find me|search for|write me|make me)/gi,' ')
+   .replace(/[،؛,.!?؟]/g,' ')
+   .replace(/\\s+/g,' ').trim();
+  const generic=/^(?:کوئی بھی|کوئی|کچھ بھی|دنیا بھر کی|حیرت انگیز|سبق آموز|ٹیکنالوجی|ٹیک|اے آئی|مصنوعی ذہانت|سائنس|اسلامی|کہانی|شاعری|غزل|technology|science|general)?\\s*$/i.test(subject);
   if(!subject||generic){
-   const defaults={technology:'world technology breakthroughs real verified story',science:'major scientific discoveries verified research',islamic:'Islamic history Quran authentic references verified scholarship',story:'true inspiring educational story from world history',poetry:'Urdu poetry poets literary history public domain sources',ghazal:'Urdu ghazal public domain poets and literary sources',news:'latest major world news verified by multiple sources',general:'remarkable verified educational stories from around the world'};
+   const defaults={technology:'اہم اور حیرت انگیز ٹیکنالوجی ایجادات اور ان کی مستند تاریخ',science:'اہم سائنسی دریافتیں اور تصدیق شدہ تحقیق',islamic:'قرآن و سنت کے مستند حوالوں کے ساتھ اسلامی تاریخ اور تعلیمات',story:'دنیا کی تاریخ سے ایک مستند اور سبق آموز واقعہ',poetry:'اردو شاعری اور شعراء کی ادبی تاریخ',ghazal:'اردو غزل کی تاریخ اور مستند کلاسیکی شعراء',news:'تازہ اہم عالمی خبریں جن کی متعدد ذرائع سے تصدیق ہو',general:'دنیا کے حیرت انگیز اور مستند معلوماتی موضوعات'};
    subject=defaults[category]||defaults.general;
   }
   return {category,duration,subject};
