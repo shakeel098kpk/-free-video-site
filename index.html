@@ -118,11 +118,20 @@ function renderResults(items){
  });
 }
 async function searchCreative(query,kind){
+ const cleaned=query.replace(/^(?:مجھے|میرے لیے|ذرا|براہ کرم|please|can you|could you)\s*/iu,'').replace(/^(?:ایک|کوئی|اچھی|اچھا|بہترین|خوبصورت|زبردست|سبق آموز|اردو|انگریزی)\s+/u,'').replace(/\s*(?:تلاش کر کے دو|تلاش کرو|تلاش کریں|ڈھونڈ کر دو|ڈھونڈو|ڈھونڈیں|search for|find me|look up|please)\s*$/iu,'').trim()||query;
  setStatus('assistantStatus','انٹرنیٹ پر ماخذ تلاش کیے جا رہے ہیں...');
  const r=await fetch('/api/creative-search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:cleaned,kind:kind,lang:$('voiceLang').value})});
  const d=await r.json();if(!r.ok)throw Error(d.error||('HTTP '+r.status));
  renderResults(d.results||[]);setStatus('assistantStatus',(d.results||[]).length+' نتائج ملے۔ اصل ماخذ اور اجازت چیک کریں۔');
  return d.results||[];
+}
+async function searchNews(query){
+ setStatus('assistantStatus','Google News اور تازہ ویب ذرائع تلاش کیے جا رہے ہیں...');
+ const r=await fetch('/api/research',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:query})});
+ const d=await r.json();if(!r.ok)throw Error(d.error||('HTTP '+r.status));
+ renderResults((d.articles||[]).map(x=>({title:x.title,source:x.provider||x.domain,url:x.url,content:x.summary||x.date,license:'خبر کا اصل ماخذ پڑھیں اور حقائق کی تصدیق کریں۔',kind:'reference'})));
+ setStatus('assistantStatus',(d.articles||[]).length+' تازہ مضامین ملے۔ اصل مضامین اور متعدد ذرائع سے تصدیق کریں۔');
+ return d.articles||[];
 }
 function detectSearch(text){
  const t=text.toLowerCase();
@@ -137,7 +146,7 @@ async function sendAssistant(fromVoice){
  try{
   const kind=detectSearch(value);
   if(kind){
-   const results=await searchCreative(value,kind);
+   const results=kind==='news'?await searchNews(value):await searchCreative(value,kind);
    const note=results.length?'میں نے '+results.length+' ماخذ تلاش کیے ہیں۔ نیچے اصل ماخذ اور منتخب کرنے کا بٹن موجود ہے۔':'اس تلاش میں قابلِ استعمال نتیجہ نہیں ملا۔';
    addMessage('assistant',note);chat.push({role:'assistant',content:note});
   }else{
