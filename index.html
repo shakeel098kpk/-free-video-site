@@ -119,7 +119,7 @@ function renderResults(items){
 }
 async function searchCreative(query,kind){
  setStatus('assistantStatus','انٹرنیٹ پر ماخذ تلاش کیے جا رہے ہیں...');
- const r=await fetch('/api/creative-search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:query,kind:kind,lang:$('voiceLang').value})});
+ const r=await fetch('/api/creative-search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:cleaned,kind:kind,lang:$('voiceLang').value})});
  const d=await r.json();if(!r.ok)throw Error(d.error||('HTTP '+r.status));
  renderResults(d.results||[]);setStatus('assistantStatus',(d.results||[]).length+' نتائج ملے۔ اصل ماخذ اور اجازت چیک کریں۔');
  return d.results||[];
@@ -128,7 +128,7 @@ function detectSearch(text){
  const t=text.toLowerCase();
  if(/غزل|ghazal/.test(t))return 'ghazal';
  if(/شعر|اشعار|شاعری|poem|poetry|verse/.test(t))return 'poetry';
- if(/کہانی|قصہ|story|tale/.test(t))return 'story';
+ if(/خبر|خبریں|تازہ نیوز|news|headlines|current events/.test(t))return 'news';\n if(/کہانی|قصہ|story|tale/.test(t))return 'story';
  return '';
 }
 async function sendAssistant(fromVoice){
