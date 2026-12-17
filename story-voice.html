@@ -68,7 +68,8 @@ button:disabled{opacity:.55;cursor:wait}
   else if(/کہانی|قصہ|داستان|story|tale/i.test(normalized))category='story';
   let subject=normalized
    .replace(/(?:مجھے|میرے لیے|براہ کرم|ذرا|ایک|کوئی بھی|کوئی|دنیا بھر سے|دنیا میں سے|تلاش کرکے|تلاش کر کے|تلاش کرو|تلاش کریں|ڈھونڈ کر|ڈھونڈو|بنا دو|بنا دیں|تیار کرو|تیار کریں|اسکرپٹ لکھو|اسکرپٹ بنا دو|اسکرپٹ دے دو|اسکرپٹ دیں|دے دیں|دے دو|چاہیے|please|find me|search for|write me|make me)/gi,' ')
-   .replace(/\b[1-5]\s*(?:منٹ|منٹ|minute|minutes|min)\b/gi,' ')
+   .replace(/(?:^|\s)(?:ایک|دو|تین|چار|پانچ)\s*(?:منٹ|minutes?|min)(?:\s+کی)?(?=\s|$)/gi,' ')
+   .replace(/(?:^|\s)[1-5]\s*(?:منٹ|minutes?|min)(?:\s+کی)?(?=\s|$)/gi,' ')
    .replace(/\s+/g,' ').trim();
   const generic=/^(?:کوئی بھی|کوئی|کچھ بھی|دنیا بھر کی|حیرت انگیز|سبق آموز|ٹیکنالوجی|سائنس|اسلامی|کہانی|شاعری|غزل)?\s*$/i.test(subject);
   if(!subject||generic){
