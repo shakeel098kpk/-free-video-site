@@ -1,551 +1,174 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ur" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Free-video</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b2b">
+<title>AI Creative Studio — کہانی، شاعری اور ویڈیو</title>
 <style>
-  body { font-family: sans-serif; background:#101820; color:#fff; margin:0; padding:16px; }
-  h1 { text-align:center; }
-  .tabs { display:flex; gap:8px; justify-content:center; margin-bottom:16px; flex-wrap:wrap; }
-  .tabs button { padding:10px 16px; border:0; border-radius:8px; background:#223; color:#fff; font-size:16px; }
-  .tabs button.on { background:#2a7fff; }
-  .box { max-width:520px; margin:auto; display:none; }
-  .box.on { display:block; }
-  textarea, select, input[type=text] { width:100%; box-sizing:border-box; padding:10px; margin:8px 0; border-radius:8px; border:0; font-size:16px; }
-  textarea { height:140px; }
-  h3 { margin:16px 0 4px; font-size:16px; color:#ffd166; }
-  .chips { display:flex; flex-wrap:wrap; gap:8px; }
-  .chips label { background:#223; padding:8px 12px; border-radius:20px; font-size:15px; }
-  .chips input { margin-left:6px; }
-  .go { width:100%; padding:14px; margin-top:12px; font-size:18px; border:0; border-radius:10px; background:#18b26b; color:#fff; }
-  .msg { margin-top:14px; line-height:1.8; }
-  .hint { font-size:14px; color:#9fb3c8; line-height:1.7; margin:6px 0; }
-  a { color:#7fd1ff; }
-  .microw { display:flex; gap:8px; margin:4px 0; }
-  .mic { flex:1; padding:12px; font-size:17px; border:0; border-radius:10px; background:#7a3cff; color:#fff; }
-  .mic.rec { background:#e0245e; animation: pulse 1s infinite; }
-  .mic:disabled { background:#444; color:#999; }
-  .clear { padding:12px 16px; font-size:16px; border:0; border-radius:10px; background:#334; color:#fff; }
-  .mst { font-size:14px; color:#9fb3c8; min-height:22px; line-height:1.6; }
-  @keyframes pulse { 0% { opacity:1; } 50% { opacity:.65; } 100% { opacity:1; } }
-
-  .box.aiwide { max-width:820px; }
-  .ai-card { background:#172536; border:1px solid #30465d; border-radius:14px; padding:14px; margin:12px 0; }
-  .ai-card textarea { min-height:90px; height:auto; background:#0e1a28; color:#fff; border:1px solid #40566d; }
-  .ai-actions { display:flex; flex-wrap:wrap; gap:8px; }
-  .ai-actions button { flex:1; min-width:120px; padding:12px; border:0; border-radius:9px; color:#fff; background:#315b83; font-size:15px; }
-  .ai-actions .primary { background:#15965b; }
-  .ai-actions .purple { background:#7544c8; }
-  .ai-status { min-height:24px; color:#ffd166; white-space:pre-wrap; line-height:1.7; }
-  #ai-chat { height:260px; overflow:auto; display:flex; flex-direction:column; gap:8px; padding:8px; background:#0d1926; border-radius:10px; }
-  .ai-message { white-space:pre-wrap; line-height:1.8; padding:10px 12px; border-radius:12px; max-width:95%; }
-  .ai-message.user { background:#254d70; align-self:flex-start; }
-  .ai-message.bot { background:#293b32; align-self:flex-end; }
-  .ai-plan { white-space:pre-wrap; line-height:1.9; background:#0d1b2b; border-radius:10px; padding:12px; }
+:root{color-scheme:dark;--bg:#0b1421;--panel:#142235;--panel2:#1b2d43;--line:#30465e;--text:#f5f7fb;--muted:#b6c5d6;--gold:#f4c66b;--green:#1e9c69;--purple:#8055c7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b3550 0,#0b1421 58%);color:var(--text);font-family:system-ui,-apple-system,"Noto Nastaliq Urdu","Noto Sans Arabic",sans-serif;line-height:1.75}
+main{width:min(900px,100% - 24px);margin:24px auto 60px}.brand{text-align:center;margin:18px 0 24px}.brand h1{font-size:clamp(25px,5vw,38px);margin:0;color:#fff}.brand p{margin:3px 0;color:var(--muted)}
+.card{background:linear-gradient(145deg,#172a40,#111e30);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,3vw,24px);margin:14px 0;box-shadow:0 14px 38px #0003}
+h2{font-size:21px;margin:0 0 12px;color:var(--gold)}h3{font-size:17px;margin:12px 0 5px}
+textarea,input,select{width:100%;background:#0c1726;color:var(--text);border:1px solid #405770;border-radius:12px;padding:13px;font:inherit;font-size:16px;outline:none}
+textarea{min-height:155px;resize:vertical}textarea:focus,input:focus,select:focus{border-color:#8ab9e8;box-shadow:0 0 0 2px #8ab9e822}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 15px;color:#fff;background:#315474}
+button:disabled{opacity:.55;cursor:wait}.primary{background:linear-gradient(120deg,#16885c,#21ad75);font-weight:750}.purple{background:#6543a6}.secondary{background:#263c54}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.mic{flex:0 0 auto;min-width:116px;background:#6946a8}.hint{font-size:13px;color:var(--muted);margin:5px 0 10px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field{min-width:0}.field label{display:block;color:var(--muted);font-size:14px;margin:8px 0 4px}
+.choice{display:flex;gap:8px;flex-wrap:wrap}.choice label{background:#20344b;border:1px solid #3c5670;border-radius:999px;padding:6px 12px;display:flex;align-items:center;gap:6px}.choice input{width:auto;accent-color:#20a775}
+.full{width:100%;padding:15px;font-size:18px;margin-top:14px}.status{min-height:26px;color:var(--gold);white-space:pre-wrap;font-size:14px;margin-top:8px}
+#assistantMessages{height:260px;overflow:auto;background:#0b1726;border:1px solid #2b4057;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:9px}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;padding:9px 12px;border-radius:13px;max-width:94%}.msg.user{align-self:flex-start;background:#254d70}.msg.bot{align-self:flex-end;background:#293d34}
+.results{display:grid;gap:10px;margin-top:12px}.result{background:#0d1a2a;border:1px solid #344c66;border-radius:12px;padding:12px}.result a{color:#9fd2ff}.result p{margin:6px 0;color:#d7e0e9;white-space:pre-wrap}.result button{margin-top:8px;background:#176b50}
+#previewMeta{white-space:pre-wrap;background:#0b1726;border-radius:12px;padding:12px;margin-top:12px;display:none}
+a{color:#9fd2ff}.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+@media(max-width:560px){main{width:calc(100% - 16px);margin-top:12px}.grid{grid-template-columns:1fr}.card{border-radius:16px}.row>*{min-width:100%}.row .mic{min-width:100%}}
 </style>
 </head>
 <body>
-<h1>Free-video</h1>
-<p class="hint" style="max-width:760px;margin:0 auto 14px;text-align:center">ویڈیو بنائیں، AI سے کہانی اور سینز کا منصوبہ بنوائیں، یا اسی صفحے پر اردو AI اسسٹنٹ سے بات کریں۔</p>
-<div class="tabs">
-  <button class="on" data-tab="yt">یوٹیوب ویڈیو</button>
-  <button data-tab="reel">فیس بک ریل</button>
-  <button data-tab="tech">ٹیک سبق</button>
-  <button data-tab="director">✨ AI ڈائریکٹر / اسسٹنٹ</button>
+<main>
+<header class="brand">
+<h1>AI Creative Studio</h1>
+<p>اپنی کہانی، شعر یا غزل کو خوبصورت ویڈیو میں بدلیں</p>
+</header>
+
+<section class="card" aria-labelledby="storyTitle">
+<h2 id="storyTitle">اپنی کہانی یہاں لکھیں یا مائیک سے بولیں</h2>
+<textarea id="storyText" placeholder="یہاں اپنی کہانی، شعر، غزل یا ڈائیلاگ لکھیں۔۔۔"></textarea>
+<div class="row" style="margin-top:8px">
+<button class="mic" id="storyMic" type="button">🎙️ مائیک سے بولیں</button>
+<button class="secondary" id="clearStory" type="button">متن صاف کریں</button>
 </div>
+<div class="hint" id="storyMicStatus">بولنے کے بعد آپ متن کو درست بھی کر سکتے ہیں۔</div>
 
-<div class="box on" id="yt">
-  <textarea id="yt-topic" placeholder="ٹاپک یا کہانی یہاں لکھیں، یا نیچے مائیک دبا کر بولیں"></textarea>
-  <div class="microw">
-    <button class="mic" id="yt-mic" type="button">🎤 بول کر بتائیں</button>
-    <button class="clear" id="yt-clear" type="button">صاف کریں</button>
-  </div>
-  <div class="mst" id="yt-mst"></div>
-  <select id="yt-mode">
-    <option value="facts">معلومات</option>
-    <option value="story">کہانی</option>
-  </select>
-  <select id="yt-lang">
-    <option value="ur">اردو</option>
-    <option value="en">English</option>
-  </select>
-  <h3>ویڈیو اسٹوڈیو کی سیٹنگز</h3>
-  <select id="yt-minutes">
-    <option value="1" selected>1 منٹ</option>
-    <option value="2">2 منٹ</option><option value="3">3 منٹ</option><option value="4">4 منٹ</option><option value="5">5 منٹ</option>
-  </select>
-  <select id="yt-format">
-    <option value="portrait" selected>عمودی 9:16 — موبائل</option>
-    <option value="landscape">افقی 16:9 — یوٹیوب</option>
-  </select>
-  <select id="yt-quality">
-    <option value="standard" selected>معیاری کوالٹی</option>
-    <option value="high">ہائی کوالٹی</option>
-  </select>
-  <div class="hint">تمام دورانیے، ویڈیو فارمیٹ اور کوالٹی نئے AI اسٹوڈیو انجن کے ذریعے دستیاب ہیں۔</div>
-  <button class="go" id="yt-go">ویڈیو بنائیں</button>
-  <div class="msg" id="yt-msg"></div>
+<div class="grid">
+<div class="field"><label for="contentType">مواد کی قسم</label>
+<select id="contentType"><option value="story">کہانی</option><option value="poetry">شعر</option><option value="ghazal">غزل</option><option value="dialogue">ڈائیلاگ</option><option value="facts">معلوماتی ویڈیو</option></select></div>
+<div class="field"><label for="duration">ویڈیو کا دورانیہ</label>
+<select id="duration"><option value="1">1 منٹ</option><option value="2" selected>2 منٹ</option><option value="3">3 منٹ</option><option value="4">4 منٹ</option><option value="5">5 منٹ</option></select></div>
+<div class="field"><label for="voiceLang">آواز کی زبان</label>
+<select id="voiceLang"><option value="ur">اردو آواز</option><option value="en">English voice</option></select></div>
+<div class="field"><label for="videoFormat">ویڈیو فارمیٹ</label>
+<select id="videoFormat"><option value="portrait">عمودی 9:16 — موبائل</option><option value="landscape">افقی 16:9 — یوٹیوب</option></select></div>
+<div class="field"><label for="visualStyle">مناظر کا انداز</label>
+<select id="visualStyle"><option value="real_news">حقیقی قدرتی مناظر اور فوٹیج</option><option value="cartoon3d">سینیمیٹک 3D اینیمیشن</option></select></div>
+<div class="field"><label for="quality">ویڈیو کوالٹی</label>
+<select id="quality"><option value="standard">معیاری</option><option value="high">ہائی کوالٹی</option></select></div>
 </div>
+<p class="hint">سب ٹائٹلز خودکار طور پر آواز کے برعکس زبان میں بنیں گے۔ کہانی کی آواز نمایاں اور پس منظر کی موسیقی ہلکی رکھی جائے گی۔</p>
+<button class="primary full" id="makeVideo" type="button">🎬 ویڈیو بنائیں</button>
+<div class="status" id="videoStatus" role="status"></div>
+<div id="previewMeta"></div>
+<p class="hint">ویڈیو مکمل ہونے پر MP4 اور اس کا ٹائٹل، تفصیل اور ہیش ٹیگز GitHub Releases میں ملیں گے۔</p>
+<a href="https://github.com/shakeel098kpk/Free-video/releases" target="_blank" rel="noopener">تیار ویڈیوز اور ان کے ساتھ ٹائٹل/ہیش ٹیگز دیکھیں</a>
+</section>
 
-<div class="box" id="reel">
-  <textarea id="rl-topic" placeholder="ریل کا موضوع لکھیں، مثلاً: بندر اور بلی کی دکان، یا نیچے مائیک دبا کر بولیں"></textarea>
-  <div class="microw">
-    <button class="mic" id="rl-mic" type="button">🎤 بول کر بتائیں</button>
-    <button class="clear" id="rl-clear" type="button">صاف کریں</button>
-  </div>
-  <div class="mst" id="rl-mst"></div>
-  <select id="rl-content">
-    <option value="joke">لطیفہ</option>
-    <option value="story">مزاحیہ کہانی</option>
-    <option value="banter">نوک جھونک</option>
-    <option value="moral">سبق آموز کہانی</option>
-    <option value="quiz">کوئز</option>
-  </select>
-  <select id="rl-duration">
-    <option value="15">۱۵ سیکنڈ</option>
-    <option value="30" selected>۳۰ سیکنڈ</option>
-    <option value="60">۶۰ سیکنڈ</option>
-  </select>
-  <select id="rl-lang">
-    <option value="ur">اردو</option>
-    <option value="en">English</option>
-  </select>
-  <h3>جانور کردار (کچھ نہ چنیں تو خود چنے جائیں گے)</h3>
-  <div class="chips" id="animals"></div>
-  <h3>انسان کردار (کچھ نہ چنیں تو خود چنے جائیں گے)</h3>
-  <div class="chips" id="humans"></div>
-  <input type="text" id="rl-channel" placeholder="پیج یا چینل کا نام (آخر میں فالو کی اپیل کے لیے)">
-  <button class="go" id="rl-go">ریل بنائیں</button>
-  <div class="msg" id="rl-msg"></div>
+<section class="card" aria-labelledby="assistantTitle">
+<h2 id="assistantTitle">🤖 آپ کا AI اسسٹنٹ</h2>
+<p class="hint">اسسٹنٹ سے بول کر یا لکھ کر بات کریں۔ کہانی، شعر، غزل یا موضوع تلاش کرنے کو کہیں۔ تلاش کے نتائج ماخذ کے ساتھ آئیں گے؛ پسند آنے والا مواد اوپر ویڈیو کے خانے میں منتقل کیا جا سکتا ہے۔</p>
+<div id="assistantMessages" aria-live="polite"><div class="msg bot">السلام علیکم! میں کہانی، شاعری، غزل اور ویڈیو کے خیال میں مدد کر سکتا ہوں۔ بتائیں کیا تلاش کرنا ہے؟</div></div>
+<textarea id="assistantInput" style="min-height:82px;margin-top:10px" placeholder="مثلاً: میرے لیے ایک سبق آموز کہانی تلاش کرو، یا کوئی خوبصورت اردو غزل تلاش کرو۔"></textarea>
+<div class="row" style="margin-top:8px">
+<button class="mic" id="assistantMic" type="button">🎙️ بول کر بات کریں</button>
+<button class="primary" id="assistantSend" type="button">پیغام بھیجیں</button>
+<button class="secondary" id="assistantStop" type="button">آواز روکیں</button>
 </div>
-
-<div class="box" id="tech">
-  <div class="hint">پروفیسر استاد ٹیکنالوجی کا ایک مکمل سبق پڑھائے گا، تقریباً چار منٹ کی ویڈیو۔ موضوع خالی چھوڑیں تو تازہ ترین ٹیک خبر خود چنی جائے گی۔</div>
-  <input type="text" id="tc-topic" placeholder="اپنا موضوع (اختیاری، خالی چھوڑ سکتے ہیں)">
-  <select id="tc-lang">
-    <option value="en">English</option>
-    <option value="ur">اردو</option>
-  </select>
-  <button class="go" id="tc-go">ٹیک سبق بنائیں</button>
-  <div class="msg" id="tc-msg"></div>
-</div>
-
-
-<div class="box aiwide" id="director">
-  <div class="ai-card">
-    <h3>✨ AI ویڈیو ڈائریکٹر — کہانی اور مکمل پلان</h3>
-    <p class="hint">موضوع لکھیں۔ AI عنوان، مضبوط آغاز، سین بہ سین کہانی، وائس اوور، بصری تجاویز، اختتام اور ہیش ٹیگز تیار کرے گا۔ یہ منصوبہ تیار کرتا ہے؛ ویڈیو خودکار طور پر شروع نہیں کرتا۔</p>
-    <textarea id="director-topic" placeholder="مثلاً پاکستان کے ایک گاؤں میں ایک بچے نے ایسا کام کیا جس نے سب کو حیران کر دیا..."></textarea>
-    <select id="director-kind">
-      <option value="youtube">یوٹیوب نیوز / معلوماتی ویڈیو</option>
-      <option value="story">کہانی / کارٹون</option>
-      <option value="reel">فیس بک ریل</option>
-      <option value="tech">ٹیکنالوجی سبق</option>
-    </select>
-    <select id="director-lang"><option value="ur">اردو</option><option value="en">English</option></select>
-    <h3>ویڈیو پروڈکشن کی سیٹنگز</h3>
-    <select id="director-minutes"><option value="1">1 منٹ</option><option value="2" selected>2 منٹ</option><option value="3">3 منٹ</option><option value="4">4 منٹ</option><option value="5">5 منٹ</option></select>
-    <select id="director-format"><option value="landscape" selected>افقی 16:9 — یوٹیوب</option><option value="portrait">عمودی 9:16 — موبائل</option></select>
-    <select id="director-quality"><option value="standard" selected>معیاری کوالٹی</option><option value="high">ہائی کوالٹی</option></select>
-    <select id="director-style"><option value="cartoon3d" selected>3D کارٹون نیوز — اینیمیٹڈ کردار</option><option value="real_news">حقیقی نیوز — اصل فوٹیج اور ڈاکیومنٹری انداز</option></select>
-    <p class="hint">موضوع خالی چھوڑیں تو پاکستان کی تازہ خبریں خود تلاش کرکے ویڈیو کا موضوع منتخب کیا جائے گا۔</p>
-    <div class="ai-actions"><button id="director-research" class="purple">🔎 تازہ خبریں اور ذرائع تلاش کریں</button><button id="director-plan" class="purple">✨ مکمل AI پلان بنائیں</button><button id="director-start" class="primary">🎬 AI اسٹوڈیو سے ویڈیو بنائیں</button><button id="director-use">موضوع پرانے یوٹیوب خانے میں بھیجیں</button></div>
-    <div id="director-status" class="ai-status"></div>
-    <div id="director-news" class="ai-plan"></div>
-    <div id="director-plan-output" class="ai-plan"></div>
-  </div>
-  <div class="ai-card">
-    <h3>🎙️ اردو AI اسسٹنٹ</h3>
-    <p class="hint">ویڈیو کے آئیڈیاز، کہانی، ویب سائٹ کے استعمال اور عمومی سوالات پر بات کریں۔ مائیک دبانے پر بولیں؛ جواب لکھ کر بھی ملے گا۔ آواز براؤزر اور فون کی اردو TTS سپورٹ پر منحصر ہے۔</p>
-    <div id="ai-chat"><div class="ai-message bot">السلام علیکم! میں آپ کی ویڈیو بنانے میں مدد کے لیے حاضر ہوں۔ آپ اپنا خیال بتائیں۔</div></div>
-    <textarea id="ai-chat-input" placeholder="یہاں اپنا سوال یا ویڈیو کا خیال لکھیں..."></textarea>
-    <label class="hint"><input type="checkbox" id="ai-speak" checked> جواب اردو آواز میں بھی سنائیں (اگر فون میں اردو آواز دستیاب ہو)</label>
-    <div class="ai-actions"><button id="ai-mic">🎤 بول کر بتائیں</button><button id="ai-send" class="primary">پیغام بھیجیں</button><button id="ai-stop">آواز بند کریں</button><button id="ai-clear">چیٹ صاف کریں</button></div>
-    <div id="ai-chat-status" class="ai-status"></div>
-  </div>
-  <div class="ai-card">
-    <h3>موجودہ ویڈیو بنانے کے صفحات</h3>
-    <p class="hint">یوٹیوب ویڈیو، فیس بک ریل اور ٹیک سبق کے پرانے طریقے اسی صفحے کے اوپر موجود ہیں۔ AI پلان بننے کے بعد موضوع کو یوٹیوب والے خانے میں منتقل کیا جا سکتا ہے۔</p>
-    <p><a href="https://github.com/shakeel098kpk/Free-video/releases" target="_blank" rel="noopener">تیار ویڈیوز اور ریلیزز دیکھیں</a></p>
-  </div>
-</div>
-
+<div class="status" id="assistantStatus" role="status"></div>
+<div id="searchResults" class="results"></div>
+</section>
+<footer class="foot">AI Creative Studio · موجودہ Free-video انجن کے ساتھ مربوط</footer>
+</main>
 <script>
-const REPO = 'shakeel098kpk/Free-video';
-const ANIMALS = [
-  ['bandar_bhola','بندر بھولا'], ['billi_chalaak','بلی چالاک'], ['sher_raja','شیر راجا'], ['gadha_chacha','گدھا چاچا'],
-  ['murgha_pappu','مرغا پپو'], ['haathi_moti','ہاتھی موٹی'], ['tota_mithu','طوطا مٹھو'], ['kachwa_sust','کچھوا سست']
-];
-const HUMANS = [
-  ['chaudhry_sahab','چوہدری صاحب'], ['bobby_bacha','بوبی بچہ'], ['gul_bibi','گل بی بی'], ['dadi_amma','دادی اماں'],
-  ['professor_sahab','پروفیسر صاحب'], ['munna_bhai','منا بھائی'], ['guriya_rani','گڑیا رانی'], ['dukaandar_chacha','دکاندار چاچا']
-];
-const $ = id => document.getElementById(id);
-
-function fillChips(boxId, list) {
-  $(boxId).innerHTML = list.map(([id, name]) =>
-    '<label><input type="checkbox" value="' + id + '">' + name + '</label>').join('');
+(function(){
+const $=id=>document.getElementById(id);
+let storyRecognition=null,assistantRecognition=null,chat=[],busy=false;
+function setStatus(id,msg){$(id).textContent=msg}
+function addMessage(role,text){const el=document.createElement('div');el.className='msg '+(role==='user'?'user':'bot');el.textContent=text;$('assistantMessages').appendChild(el);$('assistantMessages').scrollTop=$('assistantMessages').scrollHeight}
+function speak(text,lang){if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang==='en'?'en-US':'ur-PK';const voices=window.speechSynthesis.getVoices();const v=voices.find(x=>lang==='en'?/^en(-|_)/i.test(x.lang):/^ur(-|$)/i.test(x.lang));if(v)u.voice=v;window.speechSynthesis.speak(u)}
+function stopRecognition(which){const r=which==='story'?storyRecognition:assistantRecognition;if(r){try{r.stop()}catch(e){}if(which==='story')storyRecognition=null;else assistantRecognition=null}}
+function startDictation(which){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){setStatus(which==='story'?'storyMicStatus':'assistantStatus','اس براؤزر میں آواز سے لکھنے کی سہولت دستیاب نہیں۔ Chrome میں مائیک کی اجازت دے کر آزمائیں۔');return}
+ stopRecognition(which);const r=new SR();if(which==='story')storyRecognition=r;else assistantRecognition=r;
+ const lang=$('voiceLang').value==='en'?'en-US':'ur-PK';r.lang=lang;r.continuous=false;r.interimResults=true;
+ const field=$(which==='story'?'storyText':'assistantInput');const prefix=field.value.trim();let final='';
+ r.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)final+=t+' ';else interim+=t;}field.value=(prefix+' '+final+interim).trim()};
+ r.onerror=e=>setStatus(which==='story'?'storyMicStatus':'assistantStatus','مائیک کی خرابی: '+e.error+' — براؤزر میں اجازت چیک کریں۔');
+ r.onend=()=>{if(which==='story'&&storyRecognition===r)storyRecognition=null;if(which==='assistant'&&assistantRecognition===r)assistantRecognition=null;setStatus(which==='story'?'storyMicStatus':'assistantStatus',field.value.trim()?'آواز متن میں لکھ دی گئی ہے۔':'آواز موصول نہیں ہوئی، دوبارہ کوشش کریں۔');if(which==='assistant'&&field.value.trim())sendAssistant(true)};
+ try{r.start();setStatus(which==='story'?'storyMicStatus':'assistantStatus','بولیں، میں سن رہا ہوں...')}catch(e){setStatus(which==='story'?'storyMicStatus':'assistantStatus','مائیک شروع نہیں ہو سکا۔')}
 }
-fillChips('animals', ANIMALS);
-fillChips('humans', HUMANS);
+$('storyMic').onclick=()=>storyRecognition?stopRecognition('story'):startDictation('story');
+$('assistantMic').onclick=()=>assistantRecognition?stopRecognition('assistant'):startDictation('assistant');
+$('clearStory').onclick=()=>{$('storyText').value='';setStatus('storyMicStatus','متن صاف ہوگیا۔')};
+$('assistantStop').onclick=()=>{stopRecognition('assistant');if('speechSynthesis'in window)window.speechSynthesis.cancel();setStatus('assistantStatus','آواز بند ہوگئی۔')};
 
-function picked(boxId) {
-  return [...$(boxId).querySelectorAll('input:checked')].map(x => x.value).join(',');
+function selectedMode(){const t=$('contentType').value;return t==='poetry'||t==='ghazal'?'poetry':t==='story'?'story':'facts'}
+function renderResults(items){
+ const root=$('searchResults');root.innerHTML='';
+ if(!items.length){root.textContent='کوئی قابلِ استعمال نتیجہ نہیں ملا۔ دوسرا موضوع لکھ کر تلاش کریں۔';return}
+ items.forEach((item,i)=>{
+  const card=document.createElement('article');card.className='result';
+  const h=document.createElement('strong');h.textContent=(i+1)+'. '+item.title;card.appendChild(h);
+  const meta=document.createElement('div');meta.className='hint';meta.textContent=(item.source||'Source')+' · '+(item.license||'ماخذ');card.appendChild(meta);
+  const p=document.createElement('p');p.textContent=item.content||item.excerpt||'';card.appendChild(p);
+  const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener';link.textContent='اصل ماخذ کھولیں';card.appendChild(link);
+  const use=document.createElement('button');use.type='button';use.textContent='اس مواد کو ویڈیو کے لیے منتخب کریں';use.onclick=()=>{$('storyText').value=item.content||item.title;$('contentType').value=(item.kind==='poetry'||item.kind==='ghazal')?'poetry':'story';$('videoStatus').textContent='منتخب مواد اوپر ویڈیو کے خانے میں منتقل ہوگیا۔ دورانیہ اور زبان منتخب کرکے ویڈیو بنائیں۔';$('storyText').scrollIntoView({behavior:'smooth',block:'center'})};card.appendChild(use);root.appendChild(card);
+ });
 }
-
-// microphone: speak, the words appear in the box, you can fix them.
-// Fix for the endless beeping: restart ONLY after some words were heard.
-// If nothing is heard, it stops at once (no restart loop).
-const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-const mics = [];
-
-function setupMic(prefix, taId, langId) {
-  const btn = $(prefix + '-mic');
-  const clr = $(prefix + '-clear');
-  const st = $(prefix + '-mst');
-  const ta = $(taId);
-  const idleText = '🎤 بول کر بتائیں';
-  let rec = null, on = false, base = '', rounds = 0, failStarts = 0;
-
-  if (!SpeechRec) {
-    btn.disabled = true;
-    st.textContent = 'اس براؤزر میں بولنے والی سہولت نہیں ہے۔ فون کے Chrome براؤزر میں یہ صفحہ کھولیں۔';
-    clr.onclick = () => { ta.value = ''; };
-    return { stop: () => {} };
+async function searchCreative(query,kind){
+ setStatus('assistantStatus','انٹرنیٹ پر ماخذ تلاش کیے جا رہے ہیں...');
+ const r=await fetch('/api/creative-search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:query,kind:kind,lang:$('voiceLang').value})});
+ const d=await r.json();if(!r.ok)throw Error(d.error||('HTTP '+r.status));
+ renderResults(d.results||[]);setStatus('assistantStatus',(d.results||[]).length+' نتائج ملے۔ اصل ماخذ اور اجازت چیک کریں۔');
+ return d.results||[];
+}
+function detectSearch(text){
+ const t=text.toLowerCase();
+ if(/غزل|ghazal/.test(t))return 'ghazal';
+ if(/شعر|اشعار|شاعری|poem|poetry|verse/.test(t))return 'poetry';
+ if(/کہانی|قصہ|story|tale/.test(t))return 'story';
+ return '';
+}
+async function sendAssistant(fromVoice){
+ const value=$('assistantInput').value.trim();if(!value||busy)return;
+ $('assistantInput').value='';addMessage('user',value);chat.push({role:'user',content:value});busy=true;$('assistantSend').disabled=true;
+ try{
+  const kind=detectSearch(value);
+  if(kind){
+   const results=await searchCreative(value,kind);
+   const note=results.length?'میں نے '+results.length+' ماخذ تلاش کیے ہیں۔ نیچے اصل ماخذ اور منتخب کرنے کا بٹن موجود ہے۔':'اس تلاش میں قابلِ استعمال نتیجہ نہیں ملا۔';
+   addMessage('assistant',note);chat.push({role:'assistant',content:note});
+  }else{
+   setStatus('assistantStatus','AI جواب تیار کر رہا ہے...');
+   const r=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:chat.slice(-10),task:'chat'})});
+   const d=await r.json();if(!r.ok)throw Error(d.error||('HTTP '+r.status));
+   const answer=d.reply||'جواب موصول نہیں ہوا۔';addMessage('assistant',answer);chat.push({role:'assistant',content:answer});setStatus('assistantStatus','AI سروس: '+(d.provider||'تیار'));if(fromVoice)speak(answer,$('voiceLang').value);
+   if(d.video_job){$('storyText').value=d.video_job.topic||'';$('videoStatus').textContent='AI نے ویڈیو کی تجویز دی ہے۔ اوپر تفصیل دیکھیں اور ویڈیو بٹن دبائیں۔'}
   }
-
-  function stopUi() {
-    on = false;
-    btn.classList.remove('rec');
-    btn.textContent = idleText;
-  }
-
-  function stop() {
-    stopUi();
-    if (rec) { try { rec.stop(); } catch (e) {} }
-  }
-
-  clr.onclick = () => { stop(); ta.value = ''; base = ''; st.textContent = ''; };
-
-  function begin() {
-    const my = new SpeechRec();
-    rec = my;
-    my.lang = $(langId).value === 'en' ? 'en-US' : 'ur-PK';
-    my.interimResults = true;
-    my.continuous = false;
-    const sessBase = base;
-    let gotText = false;
-
-    my.onresult = e => {
-      if (my !== rec) return;
-      let fin = '', tmp = '';
-      for (let i = 0; i < e.results.length; i++) {
-        const t = e.results[i][0].transcript;
-        if (e.results[i].isFinal) fin += t + ' '; else tmp += t;
-      }
-      if ((fin + tmp).trim()) gotText = true;
-      ta.value = (sessBase + ' ' + fin + tmp).replace(/\s+/g, ' ').trim();
-    };
-
-    my.onerror = e => {
-      if (my !== rec) return;
-      if (e.error === 'aborted' || e.error === 'no-speech') return;
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-        st.textContent = 'مائیک کی اجازت نہیں ملی۔ براؤزر کی سیٹنگ میں اس سائٹ کو مائیک کی اجازت دیں۔';
-      } else if (e.error === 'network') {
-        st.textContent = 'انٹرنیٹ کا مسئلہ ہے، بولنے والی سہولت نہیں چلی۔';
-      } else if (e.error === 'audio-capture') {
-        st.textContent = 'مائیک نہیں ملا۔ شاید کوئی اور ایپ مائیک استعمال کر رہی ہے۔';
-      } else {
-        st.textContent = 'خرابی: ' + e.error;
-      }
-      stop();
-    };
-
-    my.onend = () => {
-      if (my !== rec) return;
-      base = ta.value.trim();
-      if (on && gotText && rounds < 12) {
-        rounds++;
-        setTimeout(() => { if (on && my === rec) begin(); }, 350);
-      } else if (on) {
-        stopUi();
-        st.textContent = gotText
-          ? 'مائیک بند ہو گیا۔ آگے بولنا ہو تو بٹن دوبارہ دبائیں۔'
-          : 'آواز سنائی نہیں دی۔ بٹن دبائیں اور فوراً بولنا شروع کریں۔';
-      } else {
-        stopUi();
-      }
-    };
-
-    try {
-      my.start();
-    } catch (e) {
-      failStarts++;
-      if (failStarts < 3) {
-        setTimeout(() => { if (on && my === rec) begin(); }, 500);
-      } else {
-        stopUi();
-        st.textContent = 'مائیک شروع نہیں ہو سکا۔ صفحہ دوبارہ کھول کر کوشش کریں۔';
-      }
-    }
-  }
-
-  btn.onclick = () => {
-    if (on) {
-      stop();
-      st.textContent = 'رک گیا۔ نیچے لکھا ہوا متن دیکھ لیں، غلطی ہو تو خود ٹھیک کر لیں۔';
-      return;
-    }
-    mics.forEach(m => m.stop());
-    base = ta.value.trim();
-    rounds = 0;
-    failStarts = 0;
-    on = true;
-    btn.classList.add('rec');
-    btn.textContent = '⏹ بس کریں (سن رہا ہوں...)';
-    st.textContent = 'بولیں، آپ کی بات نیچے خانے میں لکھی جائے گی۔';
-    begin();
-  };
-
-  return { stop };
+ }catch(e){setStatus('assistantStatus','مسئلہ: '+e.message);addMessage('assistant','معذرت، تلاش یا جواب مکمل نہیں ہو سکا: '+e.message)}
+ finally{busy=false;$('assistantSend').disabled=false}
 }
+$('assistantSend').onclick=()=>sendAssistant(false);
+$('assistantInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAssistant(false)}});
 
-mics.push(setupMic('yt', 'yt-topic', 'yt-lang'));
-mics.push(setupMic('rl', 'rl-topic', 'rl-lang'));
-
-document.querySelectorAll('.tabs button').forEach(b => {
-  b.onclick = () => {
-    mics.forEach(m => m.stop());
-    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-    document.querySelectorAll('.box').forEach(x => x.classList.toggle('on', x.id === b.dataset.tab));
-  };
-});
-
-async function sendStudioFromLegacy(topic, mode, lang, duration, format, quality, style, msgId) {
-  const msg=$(msgId);msg.textContent='AI ویڈیو ورک فلو کو درخواست بھیجی جا رہی ہے...';
-  try{const r=await fetch('/api/studio-start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,mode,lang,duration,format,quality,style})});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||d.detail||r.status);msg.textContent='درخواست شروع ہوگئی۔ ویڈیو GitHub Releases میں ملے گی۔'}catch(e){msg.textContent='خرابی: '+e.message}
-}
-async function send(payload, msgId, waitText) {
-  const msg = $(msgId);
-  msg.textContent = 'بھیج رہا ہوں...';
-  try {
-    const r = await fetch('/api/start', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const j = await r.json();
-    if (j.ok) {
-      msg.innerHTML = waitText + '<br><a target="_blank" href="https://github.com/' + REPO + '/releases">تیار ویڈیو یہاں ملے گی</a>';
-    } else {
-      msg.textContent = 'خرابی: ' + (j.detail || j.error || r.status);
-    }
-  } catch (e) {
-    msg.textContent = 'رابطہ نہیں ہو سکا: ' + e;
-  }
-}
-
-$('yt-go').onclick = async () => {
-  mics.forEach(m => m.stop());
-  const topic = $('yt-topic').value.trim();
-  if (!topic) { $('yt-msg').textContent = 'پہلے ٹاپک لکھیں یا بول کر بتائیں'; return; }
-  const msg = $('yt-msg'); msg.textContent = 'AI اسٹوڈیو کو ویڈیو کی درخواست بھیجی جا رہی ہے...';
-  try {
-    const r = await fetch('/api/studio-start', {method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({topic,mode:$('yt-mode').value,lang:$('yt-lang').value,duration:$('yt-minutes').value,
-        format:$('yt-format').value,quality:$('yt-quality').value,style:'cartoon3d'})});
-    const d = await r.json(); if (!r.ok || !d.ok) throw Error(d.error || d.detail || r.status);
-    msg.textContent = 'درخواست شروع ہوگئی۔ تیار ویڈیو GitHub Releases میں ملے گی۔';
-  } catch(e) { msg.textContent = 'خرابی: ' + e.message; }
+$('makeVideo').onclick=async()=>{
+ stopRecognition('story');stopRecognition('assistant');
+ const topic=$('storyText').value.trim();if(!topic){setStatus('videoStatus','پہلے کہانی، شعر یا غزل لکھیں یا مائیک سے بولیں۔');return}
+ const btn=$('makeVideo');btn.disabled=true;setStatus('videoStatus','آپ کی ویڈیو بنانے کی درخواست بھیجی جا رہی ہے...');
+ try{
+  const r=await fetch('/api/studio-start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+   topic:topic,mode:selectedMode(),lang:$('voiceLang').value,duration:$('duration').value,
+   format:$('videoFormat').value,quality:$('quality').value,style:$('visualStyle').value,
+   content_type:$('contentType').value
+  })});
+  const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||d.detail||('HTTP '+r.status));
+  setStatus('videoStatus','درخواست کامیابی سے GitHub Actions کو بھیج دی گئی ہے۔ ویڈیو تیار ہونے پر Releases میں MP4 اور ساتھ ٹائٹل، تفصیل اور ہیش ٹیگز ملیں گے۔');
+  $('previewMeta').style.display='block';$('previewMeta').textContent='منتخب دورانیہ: '+$('duration').value+' منٹ\\nآواز: '+$('voiceLang').value+'\\nسب ٹائٹلز: '+($('voiceLang').value==='ur'?'English':'اردو')+'\\nویڈیو فارمیٹ: '+$('videoFormat').value+'\\nانداز: '+$('visualStyle').value;
+ }catch(e){setStatus('videoStatus','ویڈیو شروع نہیں ہو سکی: '+e.message)}
+ finally{btn.disabled=false}
 };
-
-$('rl-go').onclick = () => {
-  mics.forEach(m => m.stop());
-  const topic = $('rl-topic').value.trim();
-  if (!topic) { $('rl-msg').textContent = 'پہلے موضوع لکھیں یا بول کر بتائیں'; return; }
-  send({
-    kind: 'reel', topic,
-    lang: $('rl-lang').value,
-    content: $('rl-content').value,
-    duration: $('rl-duration').value,
-    animals: picked('animals'),
-    humans: picked('humans'),
-    channel: $('rl-channel').value.trim()
-  }, 'rl-msg', 'ریل بننا شروع ہو گئی۔ پہلی بار کرداروں کی تصویریں بننے میں زیادہ وقت لگے گا۔');
-};
-
-$('tc-go').onclick = () => {
-  const topic = $('tc-topic').value.trim() || 'auto';
-  send({ kind: 'tech', topic, lang: $('tc-lang').value },
-       'tc-msg', 'ٹیک سبق بننا شروع ہو گیا۔ پہلی بار پروفیسر کی تصویر بننے میں زیادہ وقت لگے گا، عام طور پر پندرہ سے تیس منٹ۔');
-};
-
-
-// Integrated AI Director and Urdu assistant (same page; existing video tabs stay intact).
-const directorHistory = [];
-let aiRecognition = null;
-let directorResearch = [];
-function aiAdd(role, text) {
-  const el = document.createElement('div');
-  el.className = 'ai-message ' + role;
-  el.textContent = text;
-  $('ai-chat').appendChild(el);
-  $('ai-chat').scrollTop = $('ai-chat').scrollHeight;
-}
-async function requestPlan() {
-  const topic = $('director-topic').value.trim() || 'Pakistan latest news';
-  const btn = $('director-plan'); btn.disabled = true;
-  $('director-status').textContent = 'AI آپ کی کہانی اور سینز کا پلان تیار کر رہا ہے...';
-  $('director-plan-output').textContent = '';
-  const sourceText = directorResearch.length ? '\n\nتازہ تحقیق کے ذرائع: ' + directorResearch.map(x => x.title + ' (' + x.domain + ') ' + x.url).join(' | ') : '';
-  const prompt = 'اس ویڈیو کے لیے مکمل پروڈکشن پلان تیار کریں۔ موضوع: ' + topic +
-    '۔ قسم: ' + $('director-kind').value + '۔ زبان: ' + $('director-lang').value +
-    '۔ واضح عنوان، 3 سیکنڈ کا مضبوط آغاز، 6 سے 10 سینز، ہر سین کا وائس اوور، متعلقہ حقیقی ویڈیو شاٹ اور AI تصویر کی تجویز، اختتام، یوٹیوب تفصیل اور 5 سے 10 ہیش ٹیگز دیں۔ خبر ہو تو صرف دیے گئے ذرائع کے مطابق لکھیں، کم از کم دو آزاد ذرائع سے تصدیق نہ ہو تو غیر مصدقہ لکھیں۔ ذرائع کے لنک آخر میں شامل کریں۔ صرف منصوبہ دیں، ویڈیو شروع نہ کریں۔' + sourceText;
-  try {
-    const r = await fetch('/api/assistant', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'plan',messages:[{role:'user',content:prompt}]})});
-    const d = await r.json();
-    if (!r.ok) throw Error(d.error || ('HTTP ' + r.status));
-    $('director-plan-output').textContent = d.reply || 'AI نے خالی منصوبہ دیا۔';
-    $('director-status').textContent = 'منصوبہ تیار ہوگیا۔ AI سروس: ' + (d.provider || 'نامعلوم');
-  } catch(e) { $('director-status').textContent = 'AI پلان کی خرابی: ' + e.message; }
-  finally { btn.disabled = false; }
-}
-$('director-plan').onclick = requestPlan;
-
-$('director-research').onclick = async () => {
-  const topic = $('director-topic').value.trim() || 'auto';
-  const btn = $('director-research'); btn.disabled = true;
-  $('director-status').textContent = 'GDELT اور Google News RSS سے گزشتہ 7 دن کے مضامین تلاش ہو رہے ہیں...';
-  $('director-news').textContent = '';
-  directorResearch = [];
-  try {
-    const r = await fetch('/api/research', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic})});
-    const d = await r.json();
-    if (!r.ok) throw Error(d.error || ('HTTP ' + r.status));
-    directorResearch = Array.isArray(d.articles) ? d.articles : [];
-    if (!directorResearch.length) {
-      $('director-news').textContent = 'اس موضوع پر تازہ مضامین نہیں ملے۔ اسے تازہ خبر کے طور پر پیش نہ کریں؛ پس منظر کی معلومات استعمال کریں۔';
-    } else {
-      const head = document.createElement('div');
-      head.textContent = 'تازہ مضامین: ' + directorResearch.length + ' — یہ GDELT اور Google News RSS کی ابتدائی تلاش ہے، حتمی حقائق کی تصدیق نہیں۔';
-      $('director-news').appendChild(head);
-      directorResearch.forEach(item => {
-        const p = document.createElement('p');
-        const a = document.createElement('a');
-        a.href = item.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-        a.textContent = item.title + ' — ' + item.domain;
-        p.appendChild(a); $('director-news').appendChild(p);
-      });
-    }
-    $('director-status').textContent = 'تحقیق مکمل۔ ذرائع: ' + directorResearch.length + '۔ ویڈیو میں شامل کرنے سے پہلے اصل مضامین دیکھیں۔';
-  } catch(e) { $('director-status').textContent = 'خبر تلاش کرنے میں مسئلہ: ' + e.message; }
-  finally { btn.disabled = false; }
-};
-
-$('director-start').onclick = async () => {
-  const typedTopic = $('director-topic').value.trim();
-  const kind = $('director-kind').value;
-  const topic = typedTopic || (kind === 'youtube' ? 'auto' : '');
-  if (!topic) { $('director-status').textContent = 'پہلے موضوع لکھیں۔'; return; }
-  const btn = $('director-start'); btn.disabled = true;
-  $('director-status').textContent = kind === 'reel' || kind === 'tech'
-    ? 'موجودہ ریل/ٹیک ویڈیو ورک فلو کو درخواست بھیج رہا ہے...'
-    : 'AI اسٹوڈیو ویڈیو بنانے کی درخواست بھیج رہا ہے...';
-  try {
-    const endpoint = (kind === 'reel' || kind === 'tech') ? '/api/start' : '/api/studio-start';
-    const payload = kind === 'reel'
-      ? {kind:'reel',topic,lang:$('director-lang').value,content:'story',duration:'30'}
-      : kind === 'tech'
-        ? {kind:'tech',topic,lang:$('director-lang').value}
-        : {topic,mode:kind==='story'?'story':'facts',lang:$('director-lang').value,
-           duration:$('director-minutes').value,format:$('director-format').value,quality:$('director-quality').value,style:$('director-style').value};
-    const r = await fetch(endpoint, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-    const d = await r.json();
-    if (!r.ok || (endpoint === '/api/studio-start' && !d.ok) || (endpoint === '/api/start' && !d.ok)) {
-      throw Error(d.error || d.detail || ('HTTP ' + r.status));
-    }
-    $('director-status').textContent = 'درخواست GitHub Actions کو بھیج دی گئی۔ ویڈیو مکمل ہونے پر GitHub Releases میں آئے گی۔';
-  } catch(e) {
-    $('director-status').textContent = 'ویڈیو کی درخواست ابھی مکمل نہیں ہو سکی: ' + e.message;
-  } finally { btn.disabled = false; }
-};
-
-$('director-use').onclick = () => {
-  const topic = $('director-topic').value.trim();
-  if (!topic) { $('director-status').textContent = 'پہلے موضوع لکھیں۔'; return; }
-  $('yt-topic').value = topic;
-  document.querySelector('[data-tab="yt"]').click();
-  $('yt-msg').textContent = 'موضوع یوٹیوب ویڈیو کے خانے میں منتقل ہوگیا۔ ویڈیو بنانے سے پہلے سیٹنگز دیکھ لیں۔';
-};
-async function aiSend() {
-  const value = $('ai-chat-input').value.trim();
-  if (!value) return;
-  $('ai-chat-input').value = '';
-  aiAdd('user', value); directorHistory.push({role:'user',content:value});
-  $('ai-chat-status').textContent = 'AI جواب تیار کر رہا ہے...';
-  $('ai-send').disabled = true;
-  try {
-    const r = await fetch('/api/assistant', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:directorHistory.slice(-12)})});
-    const d = await r.json();
-    if (!r.ok) throw Error(d.error || ('HTTP ' + r.status));
-    const answer = d.reply || 'جواب موصول نہیں ہوا۔';
-    aiAdd('bot', answer); directorHistory.push({role:'assistant',content:answer});
-    $('ai-chat-status').textContent = 'جواب تیار ہے۔ AI سروس: ' + (d.provider || 'نامعلوم');
-    if (d.video_job && d.video_job.topic) {
-      $('ai-chat-status').textContent += ' — ویڈیو بنانے کی درخواست بھیجی جا رہی ہے...';
-      const job = d.video_job;
-      const isLegacy = job.kind === 'reel' || job.kind === 'tech';
-      const endpoint = isLegacy ? '/api/start' : '/api/studio-start';
-      const payload = isLegacy ? job : {
-        topic: job.topic, mode: job.mode === 'story' ? 'story' : 'facts',
-        lang: job.lang === 'en' ? 'en' : 'ur',
-        duration: $('director-minutes').value || '2',
-        format: $('director-format').value || 'landscape',
-        quality: $('director-quality').value || 'standard',
-        style: $('director-style').value || 'cartoon3d'
-      };
-      const jobResponse = await fetch(endpoint, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-      const result = await jobResponse.json();
-      if (!jobResponse.ok || !result.ok) throw Error(result.detail || result.error || 'ویڈیو کی درخواست ناکام ہوئی');
-      $('ai-chat-status').textContent = 'AI نے ویڈیو بنانے کی درخواست بھیج دی۔ مکمل ہونے پر GitHub Releases میں ملے گی۔';
-    }
-    if ('speechSynthesis' in window && $('ai-speak').checked) aiSpeak(answer);
-  } catch(e) { $('ai-chat-status').textContent = 'AI رابطے کی خرابی: ' + e.message; }
-  finally { $('ai-send').disabled = false; }
-}
-function aiSpeak(text) {
-  if (!('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text); u.lang = 'ur-PK';
-  const v = speechSynthesis.getVoices().find(x => /^ur(-|$)/i.test(x.lang)); if (v) u.voice = v;
-  speechSynthesis.speak(u);
-}
-$('ai-send').onclick = aiSend;
-$('ai-chat-input').addEventListener('keydown', e => { if(e.key==='Enter' && !e.shiftKey){e.preventDefault();aiSend();} });
-$('ai-stop').onclick = () => {
-  if (aiRecognition) { try { aiRecognition.stop(); } catch(e) {} aiRecognition = null; }
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
-  $('ai-chat-status').textContent = 'مائیک اور آواز بند کر دی گئی۔';
-};
-$('ai-clear').onclick = () => {
-  directorHistory.length = 0;
-  $('ai-chat').innerHTML = '<div class="ai-message bot">چیٹ صاف ہوگئی۔ نیا سوال پوچھیں۔</div>';
-  $('ai-chat-status').textContent = '';
-};
-$('ai-mic').onclick = () => {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { $('ai-chat-status').textContent = 'اس براؤزر میں وائس ٹائپنگ دستیاب نہیں۔ Chrome میں آزمائیں۔'; return; }
-  if (aiRecognition) { try { aiRecognition.stop(); } catch(e) {} aiRecognition = null; $('ai-chat-status').textContent='مائیک بند ہوگیا۔'; return; }
-  const r = new SR(); aiRecognition = r; r.lang = 'ur-PK'; r.interimResults = true; r.continuous = false;
-  r.onresult = e => { let t=''; for(let i=e.resultIndex;i<e.results.length;i++) t += e.results[i][0].transcript; $('ai-chat-input').value=t; };
-  r.onerror = e => { $('ai-chat-status').textContent='مائیک کی خرابی: '+e.error; aiRecognition=null; };
-  r.onend = () => { if(aiRecognition===r) aiRecognition=null; };
-  try { r.start(); $('ai-chat-status').textContent='بولیں، آپ کی بات لکھی جا رہی ہے...'; } catch(e) { aiRecognition=null; $('ai-chat-status').textContent='مائیک شروع نہیں ہو سکا۔'; }
-};
-
+})();
 </script>
-<script src="/assistant-widget.js" defer></script>
 </body>
 </html>
