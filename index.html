@@ -160,7 +160,7 @@ $('makeVideo').onclick=async()=>{
   const r=await fetch('/api/studio-start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
    topic:topic,mode:selectedMode(),lang:$('voiceLang').value,duration:$('duration').value,
    format:$('videoFormat').value,quality:$('quality').value,style:$('visualStyle').value,
-   content_type:$('contentType').value
+   content_type:$('contentType').value,source_context:selectedSource?(selectedSource.content+'\nSOURCE: '+selectedSource.source+' | '+selectedSource.url+' | '+selectedSource.license):''
   })});
   const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||d.detail||('HTTP '+r.status));
   setStatus('videoStatus','درخواست کامیابی سے GitHub Actions کو بھیج دی گئی ہے۔ ویڈیو تیار ہونے پر Releases میں MP4 اور ساتھ ٹائٹل، تفصیل اور ہیش ٹیگز ملیں گے۔');
