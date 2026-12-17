@@ -21,6 +21,12 @@ button:disabled{opacity:.55;cursor:wait}.primary{background:linear-gradient(120d
 #assistantMessages{height:260px;overflow:auto;background:#0b1726;border:1px solid #2b4057;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:9px}
 .msg{white-space:pre-wrap;overflow-wrap:anywhere;padding:9px 12px;border-radius:13px;max-width:94%}.msg.user{align-self:flex-start;background:#254d70}.msg.bot{align-self:flex-end;background:#293d34}
 .results{display:grid;gap:10px;margin-top:12px}.result{background:#0d1a2a;border:1px solid #344c66;border-radius:12px;padding:12px}.result a{color:#9fd2ff}.result p{margin:6px 0;color:#d7e0e9;white-space:pre-wrap}.result button{margin-top:8px;background:#176b50}
+.page-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px;position:sticky;top:0;z-index:5;padding:8px;background:#0b1421ee;backdrop-filter:blur(10px)}
+.page-nav button{padding:13px;border:1px solid #405770;background:#172a40;font-weight:700}
+.page-nav button.active{background:linear-gradient(120deg,#16885c,#21ad75);border-color:#38c88e}
+.page-panel[hidden]{display:none}
+.page-panel h2{margin-bottom:8px}
+
 #previewMeta{white-space:pre-wrap;background:#0b1726;border-radius:12px;padding:12px;margin-top:12px;display:none}
 a{color:#9fd2ff}.foot{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
 @media(max-width:560px){main{width:calc(100% - 16px);margin-top:12px}.grid{grid-template-columns:1fr}.card{border-radius:16px}.row>*{min-width:100%}.row .mic{min-width:100%}}
@@ -33,15 +39,38 @@ a{color:#9fd2ff}.foot{text-align:center;color:var(--muted);font-size:12px;margin
 <p>اپنی کہانی، شعر یا غزل کو خوبصورت ویڈیو میں بدلیں</p>
 </header>
 
-<section class="card" aria-labelledby="storyTitle">
-<h2 id="storyTitle">اپنی کہانی یہاں لکھیں یا مائیک سے بولیں</h2>
+<nav class="page-nav" aria-label="ویڈیو بنانے کے صفحات">
+<button type="button" id="tabText" class="active" aria-current="page">✍️ لکھا ہوا متن</button>
+<button type="button" id="tabVoice">🎙️ بول کر ویڈیو بنائیں</button>
+</nav>
+
+<section class="card page-panel" id="textPage" aria-labelledby="storyTitle">
+<h2 id="storyTitle">صفحہ 1: اپنا متن پیسٹ کریں</h2>
+<p class="hint">اپنی مکمل کہانی، شعر یا غزل یہاں پیسٹ کریں۔ آپ کے اصل الفاظ تبدیل نہیں کیے جائیں گے۔</p>
 <textarea id="storyText" placeholder="یہاں اپنی کہانی، شعر، غزل یا ڈائیلاگ لکھیں۔۔۔"></textarea>
 <div class="row" style="margin-top:8px">
-<button class="mic" id="storyMic" type="button">🎙️ مائیک سے بولیں</button>
 <button class="secondary" id="clearStory" type="button">متن صاف کریں</button>
 </div>
-<div class="hint" id="storyMicStatus">بولنے کے بعد آپ متن کو درست بھی کر سکتے ہیں۔</div>
+<p class="hint">متن مکمل کرنے کے بعد نیچے ویڈیو کی ترتیبات منتخب کریں اور ویڈیو بنائیں۔</p>
+<button class="primary full" id="makeVideoText" type="button">🎬 اس متن سے ویڈیو بنائیں</button>
+<div class="status" id="videoStatusText" role="status"></div>
+</section>
 
+<section class="card page-panel" id="voicePage" aria-labelledby="voiceTitle" hidden>
+<h2 id="voiceTitle">صفحہ 2: بول کر متن لکھوائیں</h2>
+<p class="hint">مائیک دبائیں اور اپنی کہانی، شعر یا غزل بولیں۔ تیار ہونے والا متن نیچے ظاہر ہوگا؛ ویڈیو بنانے سے پہلے اسے درست بھی کر سکتے ہیں۔</p>
+<textarea id="voiceText" placeholder="مائیک دبائیں اور بولنا شروع کریں، آپ کے الفاظ یہاں لکھے جائیں گے۔۔۔"></textarea>
+<div class="row" style="margin-top:8px">
+<button class="mic" id="voiceMic" type="button">🎙️ بولنا شروع کریں</button>
+<button class="secondary" id="clearVoice" type="button">متن صاف کریں</button>
+</div>
+<div class="hint" id="voiceMicStatus">مائیک کے لیے براؤزر کی اجازت ضروری ہے۔</div>
+<button class="primary full" id="makeVideoVoice" type="button">🎬 بولے گئے متن سے ویڈیو بنائیں</button>
+<div class="status" id="videoStatusVoice" role="status"></div>
+</section>
+
+<section class="card" aria-labelledby="settingsTitle">
+<h2 id="settingsTitle">⚙️ ویڈیو کی مشترکہ ترتیبات</h2>
 <div class="grid">
 <div class="field"><label for="contentType">مواد کی قسم</label>
 <select id="contentType"><option value="story">کہانی</option><option value="poetry">شعر</option><option value="ghazal">غزل</option><option value="dialogue">ڈائیلاگ</option><option value="facts">معلوماتی ویڈیو</option></select></div>
@@ -56,9 +85,7 @@ a{color:#9fd2ff}.foot{text-align:center;color:var(--muted);font-size:12px;margin
 <div class="field"><label for="quality">ویڈیو کوالٹی</label>
 <select id="quality"><option value="standard">معیاری</option><option value="high">ہائی کوالٹی</option></select></div>
 </div>
-<p class="hint">کہانی، شعر اور غزل میں آپ کے اصل الفاظ ہی آواز اور سب ٹائٹلز میں برقرار رہیں گے۔ معلوماتی ویڈیو میں سب ٹائٹلز دوسری زبان میں ہوں گے۔ کہانی کی آواز نمایاں اور پس منظر کی موسیقی ہلکی رکھی جائے گی۔</p>
-<button class="primary full" id="makeVideo" type="button">🎬 ویڈیو بنائیں</button>
-<div class="status" id="videoStatus" role="status"></div>
+<p class="hint">کہانی، شعر اور غزل کے اصل الفاظ آواز اور سب ٹائٹلز میں برقرار رکھنے کی کوشش کی جاتی ہے۔ کہانی، شاعری اور غزل کے لیے الگ انداز منتخب ہوگا۔</p>
 <div id="previewMeta"></div>
 <p class="hint">ویڈیو مکمل ہونے پر MP4 اور اس کا ٹائٹل، تفصیل اور ہیش ٹیگز GitHub Releases میں ملیں گے۔</p>
 <a href="https://github.com/shakeel098kpk/Free-video/releases" target="_blank" rel="noopener">تیار ویڈیوز اور ان کے ساتھ ٹائٹل/ہیش ٹیگز دیکھیں</a>
@@ -82,24 +109,27 @@ a{color:#9fd2ff}.foot{text-align:center;color:var(--muted);font-size:12px;margin
 <script>
 (function(){
 const $=id=>document.getElementById(id);
-let storyRecognition=null,assistantRecognition=null,chat=[],busy=false,selectedSource=null;
+let storyRecognition=null,voiceRecognition=null,assistantRecognition=null,chat=[],busy=false,selectedSource=null;
 function setStatus(id,msg){$(id).textContent=msg}
 function addMessage(role,text){const el=document.createElement('div');el.className='msg '+(role==='user'?'user':'bot');el.textContent=text;$('assistantMessages').appendChild(el);$('assistantMessages').scrollTop=$('assistantMessages').scrollHeight}
 function speak(text,lang){if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang==='en'?'en-US':'ur-PK';const voices=window.speechSynthesis.getVoices();const v=voices.find(x=>lang==='en'?/^en(-|_)/i.test(x.lang):/^ur(-|$)/i.test(x.lang));if(v)u.voice=v;window.speechSynthesis.speak(u)}
-function stopRecognition(which){const r=which==='story'?storyRecognition:assistantRecognition;if(r){try{r.stop()}catch(e){}if(which==='story')storyRecognition=null;else assistantRecognition=null}}
+function stopRecognition(which){const r=which==='story'?storyRecognition:which==='voice'?voiceRecognition:assistantRecognition;if(r){try{r.stop()}catch(e){}if(which==='story')storyRecognition=null;else if(which==='voice')voiceRecognition=null;else assistantRecognition=null}}
 function startDictation(which){
  if(which==='story')selectedSource=null;
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){setStatus(which==='story'?'storyMicStatus':'assistantStatus','اس براؤزر میں آواز سے لکھنے کی سہولت دستیاب نہیں۔ Chrome میں مائیک کی اجازت دے کر آزمائیں۔');return}
- stopRecognition(which);const r=new SR();if(which==='story')storyRecognition=r;else assistantRecognition=r;
+ if(!SR){setStatus(which==='story'?'storyMicStatus':which==='voice'?'voiceMicStatus':'assistantStatus','اس براؤزر میں آواز سے لکھنے کی سہولت دستیاب نہیں۔ Chrome میں مائیک کی اجازت دے کر آزمائیں۔');return}
+ stopRecognition(which);const r=new SR();if(which==='story')storyRecognition=r;else if(which==='voice')voiceRecognition=r;else assistantRecognition=r;
  const lang=$('voiceLang').value==='en'?'en-US':'ur-PK';r.lang=lang;r.continuous=false;r.interimResults=true;
- const field=$(which==='story'?'storyText':'assistantInput');const prefix=field.value.trim();let final='';
+ const field=$(which==='story'?'storyText':which==='voice'?'voiceText':'assistantInput');const prefix=field.value.trim();let final='';
  r.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)final+=t+' ';else interim+=t;}field.value=(prefix+' '+final+interim).trim()};
  r.onerror=e=>setStatus(which==='story'?'storyMicStatus':'assistantStatus','مائیک کی خرابی: '+e.error+' — براؤزر میں اجازت چیک کریں۔');
- r.onend=()=>{if(which==='story'&&storyRecognition===r)storyRecognition=null;if(which==='assistant'&&assistantRecognition===r)assistantRecognition=null;setStatus(which==='story'?'storyMicStatus':'assistantStatus',field.value.trim()?'آواز متن میں لکھ دی گئی ہے۔':'آواز موصول نہیں ہوئی، دوبارہ کوشش کریں۔');if(which==='assistant'&&field.value.trim())sendAssistant(true)};
+ r.onend=()=>{if(which==='story'&&storyRecognition===r)storyRecognition=null;if(which==='voice'&&voiceRecognition===r)voiceRecognition=null;if(which==='assistant'&&assistantRecognition===r)assistantRecognition=null;setStatus(which==='story'?'storyMicStatus':'assistantStatus',field.value.trim()?'آواز متن میں لکھ دی گئی ہے۔':'آواز موصول نہیں ہوئی، دوبارہ کوشش کریں۔');if(which==='assistant'&&field.value.trim())sendAssistant(true)};
  try{r.start();setStatus(which==='story'?'storyMicStatus':'assistantStatus','بولیں، میں سن رہا ہوں...')}catch(e){setStatus(which==='story'?'storyMicStatus':'assistantStatus','مائیک شروع نہیں ہو سکا۔')}
 }
-$('storyMic').onclick=()=>storyRecognition?stopRecognition('story'):startDictation('story');
+$('voiceMic').onclick=()=>voiceRecognition?stopRecognition('voice'):startDictation('voice');
+$('clearVoice').onclick=()=>{$('voiceText').value='';setStatus('voiceMicStatus','متن صاف ہوگیا۔')};
+function showPage(which){const text=which==='text';$('textPage').hidden=!text;$('voicePage').hidden=text;$('tabText').classList.toggle('active',text);$('tabVoice').classList.toggle('active',!text);$('tabText').toggleAttribute('aria-current',text);$('tabVoice').toggleAttribute('aria-current',!text);window.scrollTo({top:0,behavior:'smooth'})}
+$('tabText').onclick=()=>showPage('text');$('tabVoice').onclick=()=>showPage('voice');
 $('assistantMic').onclick=()=>assistantRecognition?stopRecognition('assistant'):startDictation('assistant');
 $('storyText').addEventListener('input',()=>{selectedSource=null});
 $('clearStory').onclick=()=>{selectedSource=null;$('storyText').value='';setStatus('storyMicStatus','متن صاف ہوگیا۔')};
@@ -165,22 +195,27 @@ async function sendAssistant(fromVoice){
 $('assistantSend').onclick=()=>sendAssistant(false);
 $('assistantInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendAssistant(false)}});
 
-$('makeVideo').onclick=async()=>{
- stopRecognition('story');stopRecognition('assistant');
- const topic=$('storyText').value.trim();if(!topic){setStatus('videoStatus','پہلے کہانی، شعر یا غزل لکھیں یا مائیک سے بولیں۔');return}
- const btn=$('makeVideo');btn.disabled=true;setStatus('videoStatus','آپ کی ویڈیو بنانے کی درخواست بھیجی جا رہی ہے...');
+async function startVideo(source){
+ stopRecognition('story');stopRecognition('voice');stopRecognition('assistant');
+ const topic=$(source==='voice'?'voiceText':'storyText').value.trim();
+ const statusId=source==='voice'?'videoStatusVoice':'videoStatusText';
+ const btn=$(source==='voice'?'makeVideoVoice':'makeVideoText');
+ if(!topic){setStatus(statusId,source==='voice'?'پہلے مائیک سے بولیں یا متن لکھیں۔':'پہلے اپنا متن پیسٹ یا لکھیں۔');return}
+ btn.disabled=true;setStatus(statusId,'آپ کی ویڈیو بنانے کی درخواست بھیجی جا رہی ہے...');
  try{
   const r=await fetch('/api/studio-start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
    topic:topic,mode:selectedMode(),lang:$('voiceLang').value,duration:$('duration').value,
    format:$('videoFormat').value,quality:$('quality').value,style:$('visualStyle').value,
-   content_type:$('contentType').value,source_context:selectedSource?(selectedSource.content+'\nSOURCE: '+selectedSource.source+' | '+selectedSource.url+' | '+selectedSource.license):''
+   content_type:$('contentType').value,source_context:source==='text'&&selectedSource?(selectedSource.content+'\\nSOURCE: '+selectedSource.source+' | '+selectedSource.url+' | '+selectedSource.license):''
   })});
   const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||d.detail||('HTTP '+r.status));
-  setStatus('videoStatus','درخواست کامیابی سے GitHub Actions کو بھیج دی گئی ہے۔ ویڈیو تیار ہونے پر Releases میں MP4 اور ساتھ ٹائٹل، تفصیل اور ہیش ٹیگز ملیں گے۔');
-  $('previewMeta').style.display='block';$('previewMeta').textContent='منتخب دورانیہ: '+$('duration').value+' منٹ\nآواز: '+$('voiceLang').value+'\nسب ٹائٹلز: '+((['story','poetry','ghazal','dialogue'].includes($('contentType').value)?($('voiceLang').value==='ur'?'اردو':'English'):($('voiceLang').value==='ur'?'English':'اردو')))+'\nویڈیو فارمیٹ: '+$('videoFormat').value+'\nانداز: '+$('visualStyle').value;
- }catch(e){setStatus('videoStatus','ویڈیو شروع نہیں ہو سکی: '+e.message)}
+  setStatus(statusId,'درخواست کامیابی سے بھیج دی گئی ہے۔ ویڈیو تیار ہونے پر GitHub Releases میں MP4 ملے گی۔');
+  $('previewMeta').style.display='block';$('previewMeta').textContent='منتخب دورانیہ: '+$('duration').value+' منٹ\\nآواز: '+$('voiceLang').value+'\\nویڈیو فارمیٹ: '+$('videoFormat').value+'\\nانداز: '+$('visualStyle').value;
+ }catch(e){setStatus(statusId,'ویڈیو شروع نہیں ہو سکی: '+e.message)}
  finally{btn.disabled=false}
-};
+}
+$('makeVideoText').onclick=()=>startVideo('text');
+$('makeVideoVoice').onclick=()=>startVideo('voice');
 })();
 </script>
 </body>
