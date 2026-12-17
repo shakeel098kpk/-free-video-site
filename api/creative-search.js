@@ -115,8 +115,12 @@ export default async function handler(req, res) {
         if (!tr.ok) continue;
         let content = await tr.text();
         content = content.replace(/^\uFEFF/, '');
-        const start = content.search(/\\*\\*\\*\\s*START OF (?:THE|THIS) PROJECT GUTENBERG EBOOK[^\\n]*\\n/i);
-        if (start >= 0) { const nextLine = content.indexOf('\\n', start); content = content.slice(nextLine + 1); }\n        content = content.slice(0, 5000);
+        const marker = content.search(/\*\*\*\s*START OF (?:THE|THIS) PROJECT GUTENBERG EBOOK[^\n]*\n/i);
+        if (marker >= 0) {
+          const nextLine = content.indexOf('\n', marker);
+          if (nextLine >= 0) content = content.slice(nextLine + 1);
+        }
+        content = content.slice(0, 5000);
         add({
           title: book.title,
           source: 'Project Gutenberg',
