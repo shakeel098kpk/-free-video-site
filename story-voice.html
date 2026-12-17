@@ -110,7 +110,7 @@ button:disabled{opacity:.55;cursor:wait}
    const ar=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'story_script',story_options:{category:req.category,duration:req.duration,subject:req.subject},messages:[{role:'user',content:instruction}]})});
    const ai=await ar.json();if(!ar.ok)throw Error(ai.error||'AI اسکرپٹ تیار نہیں کر سکا۔');
    const script=String(ai.reply||'').trim();if(!script)throw Error('AI کی طرف سے خالی اسکرپٹ موصول ہوئی۔');
-   $('script').value=script;$('copy').disabled=false;
+   $('script').value=script;$('script').dataset.kind='script';$('copy').disabled=false;
    const heading=document.createElement('strong');heading.textContent='تحقیق کے اصل ماخذ ('+articles.length+')';$('sources').appendChild(heading);
    articles.slice(0,12).forEach(a=>{
     const row=document.createElement('div');row.className='source';
@@ -122,6 +122,7 @@ button:disabled{opacity:.55;cursor:wait}
   }catch(e){status('معذرت، مسئلہ پیش آیا: '+e.message)}
   finally{busy=false;$('mic').disabled=false;$('sendUp').disabled=!$('voiceText').value.trim();$('confirm').disabled=!$('script').value.trim()||$('script').dataset.kind!=='request';}
  }
+ $('voiceText').addEventListener('input',()=>{$('sendUp').disabled=!$('voiceText').value.trim()});
  $('sendUp').onclick=()=>{
   const spoken=$('voiceText').value.trim();
   if(!spoken){status('پہلے مائیک سے اپنی درخواست بولیں۔');return}
