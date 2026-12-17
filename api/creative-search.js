@@ -6,7 +6,7 @@ export default async function handler(req, res) {
     try { body = JSON.parse(body); }
     catch { return res.status(400).json({ error: 'درست JSON بھیجیں۔' }); }
   }
-  const q = String(body.q || '').replace(/[\r\n]+/g, ' ').replace(/^(?:please\s+)?(?:find|search(?:\s+for)?|show me|look up)\s+/i, '').replace(/^(?:میرے لیے|مجھے|ذرا)?\s*(?:تلاش کرو|تلاش کریں|ڈھونڈو|ڈھونڈیں|دکھاؤ|بتاؤ)\s*/u, '').trim().slice(0, 180);
+  const q = String(body.q || '').replace(/[\r\n]+/g, ' ').replace(/^(?:مجھے|میرے لیے|ذرا|براہ کرم|please|can you|could you)\s*/iu, '').replace(/^(?:ایک|کوئی|اچھی|اچھا|بہترین|خوبصورت|زبردست|سبق آموز|اردو|انگریزی)\s+/u, '').replace(/\s*(?:تلاش کر کے دو|تلاش کرو|تلاش کریں|ڈھونڈ کر دو|ڈھونڈو|ڈھونڈیں|search for|find me|look up|please)\s*$/iu, '').trim().slice(0, 180);
   const kind = ['story', 'poetry', 'ghazal'].includes(body.kind) ? body.kind : 'story';
   const lang = body.lang === 'en' ? 'en' : 'ur';
   if (!q) return res.status(400).json({ error: 'تلاش کا موضوع لکھیں۔' });
@@ -114,7 +114,9 @@ export default async function handler(req, res) {
         const tr = await fetch(textUrl, { headers, signal: AbortSignal.timeout(15000) });
         if (!tr.ok) continue;
         let content = await tr.text();
-        content = content.replace(/^\uFEFF/, '').slice(0, 5000);
+        content = content.replace(/^\uFEFF/, '');
+        const start = content.search(/\\*\\*\\*\\s*START OF (?:THE|THIS) PROJECT GUTENBERG EBOOK[^\\n]*\\n/i);
+        if (start >= 0) { const nextLine = content.indexOf('\\n', start); content = content.slice(nextLine + 1); }\n        content = content.slice(0, 5000);
         add({
           title: book.title,
           source: 'Project Gutenberg',
