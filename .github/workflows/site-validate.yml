@@ -24,18 +24,37 @@ jobs:
           node --input-type=module --check < api/research.js
           node --input-type=module --check < api/story-search.js
           node --input-type=module --check < api/creative-search.js
-      - name: Check HTML parsing
+      - name: Check HTML parsing and inline JavaScript
         run: |
           python - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
           class Check(HTMLParser):
-              pass
+              def __init__(self):
+                  super().__init__()
+                  self.scripts = []
+                  self.in_script = False
+                  self.current = []
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'script':
+                      self.in_script = True
+                      self.current = []
+              def handle_data(self, data):
+                  if self.in_script:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag == 'script' and self.in_script:
+                      self.scripts.append(''.join(self.current))
+                      self.in_script = False
           for name in ('index.html', 'legacy.html', 'ai-video-studio.html', 'ai-assistant.html'):
               parser = Check()
               parser.feed(Path(name).read_text(encoding='utf-8'))
               parser.close()
               print('HTML parsed:', name)
+              if name == 'index.html':
+                  inline = [s for s in parser.scripts if s.strip()]
+                  Path('/tmp/index-inline.js').write_text('\n'.join(inline), encoding='utf-8')
           PY
+          node --check /tmp/index-inline.js
       - name: Check whitespace
         run: git diff --check
