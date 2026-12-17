@@ -115,7 +115,7 @@ function renderResults(items){
   const meta=document.createElement('div');meta.className='hint';meta.textContent=(item.source||'Source')+' · '+(item.license||'ماخذ');card.appendChild(meta);
   const p=document.createElement('p');p.textContent=item.content||item.excerpt||'';card.appendChild(p);
   const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener';link.textContent='اصل ماخذ کھولیں';card.appendChild(link);
-  const use=document.createElement('button');use.type='button';if(item.kind==='reference'){use.disabled=true;use.textContent='صرف تعارفی حوالہ — اصل نظم/کہانی نہیں';}else{use.textContent='اس مواد کو ویڈیو کے لیے منتخب کریں';use.onclick=()=>{selectedSource=item;$('storyText').value=item.title;$('contentType').value=(item.kind==='poetry'||item.kind==='ghazal')?'ghazal':'story';$('videoStatus').textContent='ماخذ منتخب ہوگیا۔ اصل متن بطور حوالہ ویڈیو انجن کو بھیجا جائے گا۔ دورانیہ منتخب کرکے ویڈیو بنائیں۔';$('storyText').scrollIntoView({behavior:'smooth',block:'center'})};}card.appendChild(use);root.appendChild(card);
+  const use=document.createElement('button');use.type='button';if(item.kind==='reference'){use.disabled=true;use.textContent='صرف تعارفی حوالہ — اصل نظم/کہانی نہیں';}else{use.textContent='اس مواد کو ویڈیو کے لیے منتخب کریں';use.onclick=()=>{selectedSource=item;$('storyText').value=item.title;$('contentType').value=item.kind==='ghazal'?'ghazal':item.kind==='poetry'?'poetry':item.kind==='news'?'facts':'story';$('videoStatus').textContent='ماخذ منتخب ہوگیا۔ اصل متن بطور حوالہ ویڈیو انجن کو بھیجا جائے گا۔ دورانیہ منتخب کرکے ویڈیو بنائیں۔';$('storyText').scrollIntoView({behavior:'smooth',block:'center'})};}card.appendChild(use);root.appendChild(card);
  });
 }
 async function searchCreative(query,kind){
@@ -130,12 +130,13 @@ async function searchNews(query){
  setStatus('assistantStatus','Google News اور تازہ ویب ذرائع تلاش کیے جا رہے ہیں...');
  const r=await fetch('/api/research',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic:query})});
  const d=await r.json();if(!r.ok)throw Error(d.error||('HTTP '+r.status));
- renderResults((d.articles||[]).map(x=>({title:x.title,source:x.provider||x.domain,url:x.url,content:x.summary||x.date,license:'خبر کا اصل ماخذ پڑھیں اور حقائق کی تصدیق کریں۔',kind:'reference'})));
+ renderResults((d.articles||[]).map(x=>({title:x.title,source:x.provider||x.domain,url:x.url,content:x.summary||x.date,license:'خبر کا اصل ماخذ پڑھیں اور حقائق کی تصدیق کریں۔',kind:'news'})));
  setStatus('assistantStatus',(d.articles||[]).length+' تازہ مضامین ملے۔ اصل مضامین اور متعدد ذرائع سے تصدیق کریں۔');
  return d.articles||[];
 }
 function detectSearch(text){
  const t=text.toLowerCase();
+ if(!/(تلاش|ڈھونڈ|search|find|look up|دکھاؤ|تلاش کر|ڈھونڈ کر)/i.test(t))return '';
  if(/غزل|ghazal/.test(t))return 'ghazal';
  if(/شعر|اشعار|شاعری|poem|poetry|verse/.test(t))return 'poetry';
  if(/خبر|خبریں|تازہ نیوز|news|headlines|current events/.test(t))return 'news';
@@ -156,7 +157,7 @@ async function sendAssistant(fromVoice){
    const r=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:chat.slice(-10),task:'chat'})});
    const d=await r.json();if(!r.ok)throw Error(d.error||('HTTP '+r.status));
    const answer=d.reply||'جواب موصول نہیں ہوا۔';addMessage('assistant',answer);chat.push({role:'assistant',content:answer});setStatus('assistantStatus','AI سروس: '+(d.provider||'تیار'));if(fromVoice)speak(answer,$('voiceLang').value);
-   if(d.video_job){$('storyText').value=d.video_job.topic||'';$('videoStatus').textContent='AI نے ویڈیو کی تجویز دی ہے۔ اوپر تفصیل دیکھیں اور ویڈیو بٹن دبائیں۔'}
+   if(d.video_job){$('storyText').value=d.video_job.topic||'';$('contentType').value=d.video_job.mode==='poetry'?'poetry':d.video_job.mode==='story'?'story':'facts';$('voiceLang').value=d.video_job.lang==='en'?'en':'ur';$('duration').value=['1','2','3','4','5'].includes(String(d.video_job.duration))?String(d.video_job.duration):'2';$('videoFormat').value=d.video_job.format==='portrait'?'portrait':'landscape';$('visualStyle').value=d.video_job.style==='real_news'?'real_news':'cartoon3d';$('videoStatus').textContent='AI نے ویڈیو کی تجویز دی ہے۔ اوپر تفصیل دیکھیں اور ویڈیو بٹن دبائیں۔'}
   }
  }catch(e){setStatus('assistantStatus','مسئلہ: '+e.message);addMessage('assistant','معذرت، تلاش یا جواب مکمل نہیں ہو سکا: '+e.message)}
  finally{busy=false;$('assistantSend').disabled=false}
