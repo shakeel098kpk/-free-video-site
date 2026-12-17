@@ -6,7 +6,7 @@ export default async function handler(req, res) {
     try { body = JSON.parse(body); }
     catch { return res.status(400).json({ error: 'درست JSON بھیجیں۔' }); }
   }
-  const q = String(body.q || '').replace(/[\\r\\n]+/g, ' ').replace(/^(?:please\\s+)?(?:find|search(?:\\s+for)?|show me|look up)\\s+/i, '').replace(/^(?:میرے لیے|مجھے|ذرا)?\\s*(?:تلاش کرو|تلاش کریں|ڈھونڈو|ڈھونڈیں|دکھاؤ|بتاؤ)\\s*/u, '').trim().slice(0, 180);
+  const q = String(body.q || '').replace(/[\r\n]+/g, ' ').replace(/^(?:please\s+)?(?:find|search(?:\s+for)?|show me|look up)\s+/i, '').replace(/^(?:میرے لیے|مجھے|ذرا)?\s*(?:تلاش کرو|تلاش کریں|ڈھونڈو|ڈھونڈیں|دکھاؤ|بتاؤ)\s*/u, '').trim().slice(0, 180);
   const kind = ['story', 'poetry', 'ghazal'].includes(body.kind) ? body.kind : 'story';
   const lang = body.lang === 'en' ? 'en' : 'ur';
   if (!q) return res.status(400).json({ error: 'تلاش کا موضوع لکھیں۔' });
@@ -89,7 +89,7 @@ export default async function handler(req, res) {
         title: info.title || 'Google Books result',
         source: 'Google Books',
         url: info.previewLink || info.infoLink || ('https://books.google.com/books?id=' + book.id),
-        content: 'کتاب کا تعارف/خلاصہ؛ مکمل متن نہیں۔\\n' + description,
+        content: 'کتاب کا تعارف/خلاصہ؛ مکمل متن نہیں۔\n' + description,
         license: book.accessInfo?.viewability === 'ALL_PAGES'
           ? 'Google Books full view؛ اشاعت سے پہلے حقوق کی تصدیق کریں۔'
           : 'صرف تعارف یا محدود پیش نظارہ؛ مکمل متن کاپی رائٹ کے تابع ہو سکتا ہے۔',
