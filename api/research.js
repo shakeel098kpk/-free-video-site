@@ -6,76 +6,182 @@ export default async function handler(req, res) {
     try { body = JSON.parse(body); }
     catch { return res.status(400).json({ error: 'درست JSON بھیجیں۔' }); }
   }
-  const topic = String(body.topic || 'Pakistan latest news').replace(/[\r\n]+/g, ' ').trim().slice(0, 180) || 'Pakistan latest news';
-  const seen = new Set();
+  const topic = String(body.topic || '').replace(/[\\r\\n]+/g, ' ').trim().slice(0, 220);
+  const category = ['technology','science','islamic','story','poetry','ghazal','news','general'].includes(body.category) ? body.category : 'general';
+  const lang = body.lang === 'en' ? 'en' : 'ur';
+  if (!topic) return res.status(400).json({ error: 'تلاش کا موضوع لکھیں۔' });
+
   const articles = [];
-  const addArticle = (title, url, source, date, provider, summary='') => {
-    let parsed;
-    try { parsed = new URL(String(url || '')); } catch { return; }
-    if (!['https:', 'http:'].includes(parsed.protocol)) return;
-    const domain = String(source || parsed.hostname).toLowerCase().replace(/^www\./, '');
-    const cleanTitle = String(title || '').trim().slice(0, 240);
-    if (!cleanTitle || !domain || seen.has(domain)) return;
-    seen.add(domain);
-    articles.push({ title: cleanTitle, domain, url: parsed.toString(),
-      date: String(date || '').slice(0, 32), provider, summary: String(summary || '').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/\s+/g,' ').trim().slice(0,1600) });
+  const seen = new Set();
+  const providers = {};
+  const headers = { 'User-Agent': 'FreeVideo-AI-Studio/2.0 (source-grounded script research)' };
+  const add = (item) => {
+    try {
+      const url = new URL(String(item.url || ''));
+      if (!['https:', 'http:'].includes(url.protocol)) return;
+      const title = String(item.title || '').replace(/\\s+/g, ' ').trim().slice(0, 240);
+      const key = url.href.split('#')[0];
+      if (!title || seen.has(key)) return;
+      seen.add(key);
+      articles.push({
+        title, url: url.href, domain: String(item.domain || url.hostname).slice(0,100),
+        provider: String(item.provider || 'Web source').slice(0,80),
+        date: String(item.date || '').slice(0,40),
+        summary: String(item.summary || '').replace(/<[^>]*>/g,' ').replace(/\\s+/g,' ').trim().slice(0,4200),
+        source_type: String(item.source_type || 'reference').slice(0,40),
+        license: String(item.license || 'اصل صفحے پر حقوق اور لائسنس کی تصدیق کریں۔').slice(0,300)
+      });
+    } catch {}
   };
-  const headers = { 'User-Agent': 'FreeVideo-AI-Studio/1.0' };
-  let gdeltCount = 0, rssCount = 0;
-  try {
-    const url = new URL('https://api.gdeltproject.org/api/v2/doc/doc');
-    url.searchParams.set('query', topic);
-    url.searchParams.set('mode', 'ArtList');
-    url.searchParams.set('format', 'json');
-    url.searchParams.set('maxrecords', '12');
-    url.searchParams.set('sort', 'DateDesc');
-    url.searchParams.set('timespan', '7d');
-    const response = await fetch(url, { headers, signal: AbortSignal.timeout(20000) });
-    if (response.ok) {
-      const data = await response.json();
-      for (const item of (Array.isArray(data.articles) ? data.articles : [])) {
-        addArticle(item.title, item.url, item.domain, item.seendate, 'GDELT', item.snippet || item.description || '');
+  const safe = async (name, fn) => {
+    try { const count = await fn(); providers[name] = count || 0; }
+    catch (e) { providers[name] = 'unavailable'; }
+  };
+
+  const tasks = [];
+  // Broad encyclopedic background in the language of the requested narration.
+  tasks.push(safe('Wikipedia', async () => {
+    const hosts = lang === 'ur' ? ['ur.wikipedia.org','en.wikipedia.org'] : ['en.wikipedia.org'];
+    let count = 0;
+    await Promise.all(hosts.map(async host => {
+      const u = new URL('https://' + host + '/w/api.php');
+      u.searchParams.set('action','query'); u.searchParams.set('list','search');
+      u.searchParams.set('srsearch',topic); u.searchParams.set('srlimit','5'); u.searchParams.set('format','json');
+      const r = await fetch(u,{headers,signal:AbortSignal.timeout(12000)}); if(!r.ok) return;
+      const d = await r.json();
+      for (const hit of (d.query?.search || []).slice(0,4)) {
+        try {
+          const p = new URL('https://' + host + '/w/api.php');
+          p.searchParams.set('action','query'); p.searchParams.set('pageids',String(hit.pageid));
+          p.searchParams.set('prop','extracts'); p.searchParams.set('explaintext','1');
+          p.searchParams.set('exchars','4200'); p.searchParams.set('format','json');
+          const pr = await fetch(p,{headers,signal:AbortSignal.timeout(12000)}); if(!pr.ok) continue;
+          const pd = await pr.json(); const page = Object.values(pd.query?.pages || {})[0];
+          const text = String(page?.extract || '').trim(); if(text.length < 180) continue;
+          add({title:page.title,url:'https://'+host+'/wiki/'+encodeURIComponent(page.title.replace(/ /g,'_')),
+            domain:host,provider:'Wikipedia',summary:text,source_type:'encyclopedia',
+            license:'CC BY-SA؛ نسبت اور لائسنس کی شرائط لاگو ہیں۔'}); count++;
+        } catch {}
       }
-      gdeltCount = articles.length;
-    }
-  } catch (error) {
-    // RSS may still supply results.
-  }
-  try {
-    const rssUrl = new URL('https://news.google.com/rss/search');
-    rssUrl.searchParams.set('q', topic);
-    rssUrl.searchParams.set('hl', 'ur');
-    rssUrl.searchParams.set('gl', 'PK');
-    rssUrl.searchParams.set('ceid', 'PK:ur');
-    const response = await fetch(rssUrl, { headers, signal: AbortSignal.timeout(15000) });
-    if (response.ok) {
-      const xml = await response.text();
-      const decode = value => value
-        .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-        .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
-        .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-        .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
-      for (const match of xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)) {
-        const block = match[1];
-        const get = tag => {
-          const found = block.match(new RegExp('<' + tag + '(?:\\s+[^>]*)?>([\\s\\S]*?)<\\/' + tag + '>', 'i'));
-          return found ? decode(found[1]).trim() : '';
-        };
-        const link = get('link');
-        let host = '';
-        try { host = new URL(link).hostname; } catch {}
-        addArticle(get('title'), link, get('source') || host, get('pubDate'), 'Google News RSS', get('description'));
+    }));
+    return count;
+  }));
+
+  // Original/public-domain texts and named-poet searches. Only source text with an explicit public-domain indication is eligible for verbatim use.
+  if (['poetry','ghazal','story'].includes(category)) tasks.push(safe('Wikisource', async () => {
+    const hosts = lang === 'ur' ? ['ur.wikisource.org','en.wikisource.org'] : ['en.wikisource.org'];
+    let count=0;
+    await Promise.all(hosts.map(async host => {
+      const u=new URL('https://'+host+'/w/api.php');
+      u.searchParams.set('action','query');u.searchParams.set('list','search');u.searchParams.set('srsearch',topic);
+      u.searchParams.set('srlimit','5');u.searchParams.set('format','json');
+      const r=await fetch(u,{headers,signal:AbortSignal.timeout(12000)});if(!r.ok)return;
+      const d=await r.json();
+      for(const hit of (d.query?.search||[]).slice(0,4)){
+        try{
+          const p=new URL('https://'+host+'/w/api.php');p.searchParams.set('action','query');p.searchParams.set('pageids',String(hit.pageid));
+          p.searchParams.set('prop','extracts|info');p.searchParams.set('inprop','url');p.searchParams.set('explaintext','1');p.searchParams.set('exchars','4200');p.searchParams.set('format','json');
+          const pr=await fetch(p,{headers,signal:AbortSignal.timeout(12000)});if(!pr.ok)continue;
+          const pd=await pr.json();const page=Object.values(pd.query?.pages||{})[0];const text=String(page?.extract||'').trim();if(text.length<100)continue;
+          add({title:page.title,url:page.fullurl||('https://'+host+'/wiki/'+encodeURIComponent(String(page.title).replace(/ /g,'_'))),
+            domain:host,provider:'Wikisource',summary:text,source_type:'literary_text',
+            license:'متعلقہ صفحے پر Public Domain یا CC لائسنس لازماً چیک کریں؛ ہر متن آزاد نہیں۔'});count++;
+        }catch{}
       }
-    }
-    rssCount = articles.length - gdeltCount;
-  } catch (error) {
-    // GDELT results remain valid if Google News RSS is unavailable.
+    }));
+    return count;
+  }));
+
+  // Current worldwide reporting; headlines/snippets are leads, not proof.
+  if (['technology','science','news','general','islamic'].includes(category)) tasks.push(safe('GDELT', async () => {
+    const u=new URL('https://api.gdeltproject.org/api/v2/doc/doc');
+    u.searchParams.set('query',topic);u.searchParams.set('mode','ArtList');u.searchParams.set('format','json');
+    u.searchParams.set('maxrecords','12');u.searchParams.set('sort','DateDesc');u.searchParams.set('timespan','30d');
+    const r=await fetch(u,{headers,signal:AbortSignal.timeout(18000)});if(!r.ok)throw Error('GDELT '+r.status);
+    const d=await r.json();let n=0;
+    for(const x of (Array.isArray(d.articles)?d.articles:[])) {add({title:x.title,url:x.url,domain:x.domain,provider:'GDELT worldwide news',date:x.seendate,summary:x.snippet||x.description||'',source_type:'news_lead',license:'صرف خبر کا حوالہ/میٹا ڈیٹا؛ اصل خبر کھول کر تصدیق کریں۔'});n++;}
+    return n;
+  }));
+
+  if (['technology','science','news','general','islamic'].includes(category)) tasks.push(safe('Google News RSS', async () => {
+    const queries=[topic, topic+' research OR discovery'];
+    let n=0;
+    await Promise.all(queries.map(async q=>{
+      const u=new URL('https://news.google.com/rss/search');u.searchParams.set('q',q);
+      u.searchParams.set('hl',lang==='ur'?'ur':'en-US');u.searchParams.set('gl',lang==='ur'?'PK':'US');u.searchParams.set('ceid',lang==='ur'?'PK:ur':'US:en');
+      const r=await fetch(u,{headers,signal:AbortSignal.timeout(15000)});if(!r.ok)return;
+      const xml=await r.text();
+      const decode=v=>v.replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g,'$1').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+      for(const m of xml.matchAll(/<item>([\\s\\S]*?)<\\/item>/gi)){
+        const block=m[1];const get=tag=>{const z=block.match(new RegExp('<'+tag+'(?:\\\\s+[^>]*)?>([\\\\s\\S]*?)<\\\\/'+tag+'>','i'));return z?decode(z[1]).trim():'';};
+        const link=get('link');let domain='';try{domain=new URL(link).hostname}catch{}
+        add({title:get('title'),url:link,domain,provider:'Google News RSS',date:get('pubDate'),summary:get('description'),source_type:'news_lead',license:'خبر کا اصل صفحہ کھولیں؛ خلاصہ خودکار ہے۔'});n++;
+      }
+    }));
+    return n;
+  }));
+
+  if (['technology','science'].includes(category)) {
+    tasks.push(safe('Crossref scholarly works', async () => {
+      const u=new URL('https://api.crossref.org/works');u.searchParams.set('query',topic);u.searchParams.set('rows','6');
+      const r=await fetch(u,{headers,signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Crossref '+r.status);
+      const d=await r.json();let n=0;
+      for(const x of (d.message?.items||[])){
+        const title=x.title?.[0]||'';const doi=x.DOI;if(!title||!doi)continue;
+        add({title,url:'https://doi.org/'+doi,domain:'doi.org',provider:'Crossref scholarly metadata',date:x.published?.['date-parts']?.[0]?.join('-')||'',summary:(x.abstract||'').replace(/<[^>]*>/g,' ').slice(0,3000),source_type:'research',license:'صرف میٹا ڈیٹا/دستیاب abstract؛ اصل مقالے کا لائسنس دیکھیں۔'});n++;
+      }return n;
+    }));
+    tasks.push(safe('OpenAlex research', async () => {
+      const u=new URL('https://api.openalex.org/works');u.searchParams.set('search',topic);u.searchParams.set('per-page','6');
+      const r=await fetch(u,{headers,signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('OpenAlex '+r.status);
+      const d=await r.json();let n=0;
+      for(const x of (d.results||[])){
+        const title=x.title||'';const url=x.doi||x.primary_location?.landing_page_url||'';if(!title||!url)continue;
+        add({title,url,domain:'openalex.org',provider:'OpenAlex scholarly index',date:x.publication_date||'',summary:'علمی تحقیق کا اندراج: '+(x.primary_location?.source?.display_name||'نامعلوم جریدہ')+'. مکمل مطالعے کے لیے اصل مقالہ کھولیں۔',source_type:'research',license:'OpenAlex metadata CC0؛ مقالے کا متن الگ حقوق رکھ سکتا ہے۔'});n++;
+      }return n;
+    }));
   }
+
+  if (category === 'islamic') tasks.push(safe('AlQuran Cloud', async () => {
+    const u='https://api.alquran.cloud/v1/search/'+encodeURIComponent(topic)+'/all/en';
+    const r=await fetch(u,{headers,signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Quran API '+r.status);
+    const d=await r.json();let n=0;
+    for(const x of (d.data?.matches||[]).slice(0,8)){
+      add({title:'قرآنی حوالہ: '+(x.surah?.englishName||'سورۃ')+'، آیت '+x.numberInSurah,
+        url:'https://quran.com/'+x.surah?.number+'/'+x.numberInSurah,domain:'quran.com',provider:'AlQuran Cloud / Quran.com',
+        summary:String(x.text||''),source_type:'quran_reference',license:'قرآنی متن؛ ترجمے کی نسبت اور تفسیر کے ماخذ الگ سے دیکھیں۔'});n++;
+    }return n;
+  }));
+
+  if (['story','poetry','ghazal','general'].includes(category)) tasks.push(safe('Google Books', async () => {
+    const u=new URL('https://www.googleapis.com/books/v1/volumes');u.searchParams.set('q',topic);u.searchParams.set('maxResults','5');u.searchParams.set('printType','books');
+    const r=await fetch(u,{headers,signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('Google Books '+r.status);
+    const d=await r.json();let n=0;
+    for(const b of (d.items||[])){const v=b.volumeInfo||{};if(!v.title)continue;
+      add({title:v.title,url:v.previewLink||v.infoLink||('https://books.google.com/books?id='+b.id),domain:'books.google.com',provider:'Google Books',summary:String(v.description||'کتاب کا تعارف دستیاب نہیں۔').slice(0,1800),source_type:'book_metadata',license:b.accessInfo?.viewability==='ALL_PAGES'?'Full view؛ اشاعت سے پہلے حقوق چیک کریں۔':'صرف کتاب کا تعارف/پیش منظر؛ مکمل متن کاپی رائٹ میں ہو سکتا ہے۔'});n++;
+    }return n;
+  }));
+
+  if (category === 'story' && lang === 'en') tasks.push(safe('Project Gutenberg', async () => {
+    const u=new URL('https://gutendex.com/books/');u.searchParams.set('search',topic);u.searchParams.set('languages','en');
+    const r=await fetch(u,{headers,signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('Gutenberg '+r.status);
+    const d=await r.json();let n=0;
+    for(const b of (d.results||[]).slice(0,3)){
+      const fm=b.formats||{};const textUrl=fm['text/plain; charset=utf-8']||fm['text/plain'];if(!textUrl)continue;
+      try{const tr=await fetch(textUrl,{headers,signal:AbortSignal.timeout(15000)});if(!tr.ok)continue;let text=await tr.text();text=text.replace(/^\\uFEFF/,'').slice(0,3500);
+        add({title:b.title,url:'https://www.gutenberg.org/ebooks/'+b.id,domain:'gutenberg.org',provider:'Project Gutenberg',summary:text,source_type:'public_domain_literature',license:'Project Gutenberg public-domain status؛ مقامی حقوق کی تصدیق کریں۔'});n++;
+      }catch{}
+    }return n;
+  }));
+
+  await Promise.allSettled(tasks);
+  const sorted=articles.sort((a,b)=>{
+    const score=x=>(x.source_type==='research'?3:x.source_type==='quran_reference'?5:x.source_type==='literary_text'?4:x.source_type==='encyclopedia'?3:x.source_type==='news_lead'?2:1);
+    return score(b)-score(a);
+  });
   return res.status(200).json({
-    articles: articles.slice(0, 8),
-    providers: { gdelt: gdeltCount, google_news_rss: rssCount },
-    searched_at: new Date().toISOString(),
-    window: '7 days (GDELT) plus Google News RSS',
-    note: 'یہ ابتدائی خبر تلاش ہے، خودکار طور پر حقائق کی تصدیق نہیں۔ اصل مضامین پڑھیں اور اہم دعوے کم از کم دو آزاد ذرائع سے ملائیں۔'
+    topic,category,lang,articles:sorted.slice(0,18),providers,
+    searched_at:new Date().toISOString(),
+    note:'نتائج مختلف عوامی ویب اور تحقیقی ذرائع سے ہیں۔ نیوز snippets حتمی ثبوت نہیں؛ اہم حقائق دو آزاد اصل ذرائع سے ملائیں۔ مذہبی مواد میں آیت/حوالہ اور مستند تفسیر الگ چیک کریں۔ جدید شاعری یا غزل مکمل نقل کرنے سے پہلے حقوق/اجازت دیکھیں۔'
   });
 }
