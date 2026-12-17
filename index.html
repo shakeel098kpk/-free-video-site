@@ -115,7 +115,7 @@ function renderResults(items){
   const meta=document.createElement('div');meta.className='hint';meta.textContent=(item.source||'Source')+' · '+(item.license||'ماخذ');card.appendChild(meta);
   const p=document.createElement('p');p.textContent=item.content||item.excerpt||'';card.appendChild(p);
   const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener';link.textContent='اصل ماخذ کھولیں';card.appendChild(link);
-  const use=document.createElement('button');use.type='button';if(item.kind==='reference'){use.disabled=true;use.textContent='صرف تعارفی حوالہ — اصل نظم/کہانی نہیں';}else{use.textContent='اس مواد کو ویڈیو کے لیے منتخب کریں';use.onclick=()=>{selectedSource=item;$('storyText').value=item.title;$('contentType').value=item.kind==='ghazal'?'ghazal':item.kind==='poetry'?'poetry':item.kind==='news'?'facts':'story';$('videoStatus').textContent='ماخذ منتخب ہوگیا۔ اصل متن بطور حوالہ ویڈیو انجن کو بھیجا جائے گا۔ دورانیہ منتخب کرکے ویڈیو بنائیں۔';$('storyText').scrollIntoView({behavior:'smooth',block:'center'})};}card.appendChild(use);root.appendChild(card);
+  const use=document.createElement('button');use.type='button';if(item.kind==='reference'){use.disabled=true;use.textContent='صرف تعارفی حوالہ — اصل نظم/کہانی نہیں';}else{use.textContent='اس مواد کو ویڈیو کے لیے منتخب کریں';use.onclick=()=>{selectedSource=item;$('storyText').value=item.content||item.title;$('contentType').value=item.kind==='ghazal'?'ghazal':item.kind==='poetry'?'poetry':item.kind==='news'?'facts':'story';$('videoStatus').textContent='ماخذ منتخب ہوگیا۔ اصل متن بطور حوالہ ویڈیو انجن کو بھیجا جائے گا۔ دورانیہ منتخب کرکے ویڈیو بنائیں۔';$('storyText').scrollIntoView({behavior:'smooth',block:'center'})};}card.appendChild(use);root.appendChild(card);
  });
 }
 async function searchCreative(query,kind){
@@ -177,7 +177,7 @@ $('makeVideo').onclick=async()=>{
   })});
   const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||d.detail||('HTTP '+r.status));
   setStatus('videoStatus','درخواست کامیابی سے GitHub Actions کو بھیج دی گئی ہے۔ ویڈیو تیار ہونے پر Releases میں MP4 اور ساتھ ٹائٹل، تفصیل اور ہیش ٹیگز ملیں گے۔');
-  $('previewMeta').style.display='block';$('previewMeta').textContent='منتخب دورانیہ: '+$('duration').value+' منٹ\nآواز: '+$('voiceLang').value+'\nسب ٹائٹلز: '+($('voiceLang').value==='ur'?'English':'اردو')+'\nویڈیو فارمیٹ: '+$('videoFormat').value+'\nانداز: '+$('visualStyle').value;
+  $('previewMeta').style.display='block';$('previewMeta').textContent='منتخب دورانیہ: '+$('duration').value+' منٹ\nآواز: '+$('voiceLang').value+'\nسب ٹائٹلز: '+((['story','poetry','ghazal','dialogue'].includes($('contentType').value)?($('voiceLang').value==='ur'?'اردو':'English'):($('voiceLang').value==='ur'?'English':'اردو')))+'\nویڈیو فارمیٹ: '+$('videoFormat').value+'\nانداز: '+$('visualStyle').value;
  }catch(e){setStatus('videoStatus','ویڈیو شروع نہیں ہو سکی: '+e.message)}
  finally{btn.disabled=false}
 };
