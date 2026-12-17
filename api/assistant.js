@@ -38,7 +38,7 @@ function cleanJob(j,messages){
 }
 async function askGemini(messages,system){
  const prompt=system+'\\n\\nConversation:\\n'+messages.map(m=>(m.role==='user'?'User: ':'Assistant: ')+m.content.slice(0,3000)).join('\\n');
- const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key='+encodeURIComponent(process.env.GEMINI_API_KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json'}}),signal:AbortSignal.timeout(20000)});
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key='+encodeURIComponent(process.env.GEMINI_API_KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',temperature:0.45,maxOutputTokens:4096}}),signal:AbortSignal.timeout(32000)});
  const d=await r.json();if(!r.ok)throw Error('Gemini '+r.status+': '+(d.error?.message||'request failed'));
  return d.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';
 }
@@ -70,7 +70,7 @@ export default async function handler(req,res){
    const data=parseModel(raw),reply=String(data.reply||'').trim().slice(0,14000);
    if(!reply)throw Error(name+': خالی جواب');
    if(storyScript){
-    const words=reply.split(/\\s+/u).filter(Boolean).length;
+    const words=reply.split(/\s+/u).filter(Boolean).length;
     if(words<min||words>max){
      lastIssue=name+': اسکرپٹ '+words+' الفاظ کی ہے؛ مطلوبہ حد '+min+'-'+max+' ہے۔';
      if(pass===0){
