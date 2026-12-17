@@ -111,10 +111,10 @@ export default async function handler(req, res) {
       u.searchParams.set('hl',lang==='ur'?'ur':'en-US');u.searchParams.set('gl',lang==='ur'?'PK':'US');u.searchParams.set('ceid',lang==='ur'?'PK:ur':'US:en');
       const r=await fetch(u,{headers,signal:AbortSignal.timeout(15000)});if(!r.ok)return;
       const xml=await r.text();
-      const decode=v=>v.replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g,'$1').replace(/&amp;/g,'&').replace(/&quot;/g,'\"').replace(/&apos;/g,\"'\").replace(/&lt;/g,'<').replace(/&gt;/g,'>');
-      for(const m of xml.matchAll(/<item>([\\s\\S]*?)<\\/item>/gi)){
+      const decode=v=>v.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&apos;/g, "'").replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+      for(const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)){
         const block=m[1];
-        const get=tag=>{const z=block.match(new RegExp('<'+tag+'(?:\\\\s+[^>]*)?>([\\\\s\\S]*?)</'+tag+'>','i'));return z?decode(z[1]).trim():'';};
+        const get=tag=>{const z=block.match(new RegExp('<'+tag+'(?:\\s+[^>]*)?>([\\s\\S]*?)</'+tag+'>','i'));return z?decode(z[1]).trim():'';};
         const link=get('link');let domain='';try{domain=new URL(link).hostname}catch{}
         add({title:get('title'),url:link,domain,provider:'Google News RSS',date:get('pubDate'),summary:get('description'),source_type:'news_lead',license:'خبر کا اصل صفحہ کھولیں؛ خلاصہ خودکار ہے۔'});n++;
       }
