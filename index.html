@@ -24,6 +24,7 @@ button:disabled{opacity:.55;cursor:wait}.primary{background:linear-gradient(120d
 .page-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px;position:sticky;top:0;z-index:5;padding:8px;background:#0b1421ee;backdrop-filter:blur(10px)}
 .page-nav button{padding:13px;border:1px solid #405770;background:#172a40;font-weight:700}
 .page-nav button.active{background:linear-gradient(120deg,#16885c,#21ad75);border-color:#38c88e}
+.page-nav .story-link{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;padding:13px;border:1px solid #8d6bc5;background:#392957;color:#fff;border-radius:12px;font-weight:700}
 .page-panel[hidden]{display:none}
 .page-panel h2{margin-bottom:8px}
 
@@ -42,6 +43,7 @@ a{color:#9fd2ff}.foot{text-align:center;color:var(--muted);font-size:12px;margin
 <nav class="page-nav" aria-label="ویڈیو بنانے کے صفحات">
 <button type="button" id="tabText" class="active" aria-current="page">✍️ لکھا ہوا متن</button>
 <button type="button" id="tabVoice">🎙️ بول کر ویڈیو بنائیں</button>
+<a class="story-link" href="/story-voice.html">✨ حیرت انگیز کہانی تلاش کریں</a>
 </nav>
 
 <section class="card page-panel" id="textPage" aria-labelledby="storyTitle">
