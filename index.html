@@ -101,7 +101,7 @@ function startDictation(which){
 }
 $('storyMic').onclick=()=>storyRecognition?stopRecognition('story'):startDictation('story');
 $('assistantMic').onclick=()=>assistantRecognition?stopRecognition('assistant'):startDictation('assistant');
-$('clearStory').onclick=()=>{$('storyText').value='';setStatus('storyMicStatus','متن صاف ہوگیا۔')};
+$('storyText').addEventListener('input',()=>{selectedSource=null});\n$('clearStory').onclick=()=>{selectedSource=null;$('storyText').value='';setStatus('storyMicStatus','متن صاف ہوگیا۔')};
 $('assistantStop').onclick=()=>{stopRecognition('assistant');if('speechSynthesis'in window)window.speechSynthesis.cancel();setStatus('assistantStatus','آواز بند ہوگئی۔')};
 
 function selectedMode(){const t=$('contentType').value;return t==='poetry'||t==='ghazal'?'poetry':(t==='story'||t==='dialogue')?'story':'facts'}
