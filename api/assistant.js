@@ -19,7 +19,7 @@ Category rules:
 - Story: tell a complete, coherent, engaging story with beginning, development, turning point and meaningful ending. Label fictional/folklore as such; do not present it as verified history.
 - Poetry/ghazal: if a named poet is requested, keep that poet and work as the subject. Reproduce full verses only if the supplied source clearly establishes public-domain/open-license status. Do not reproduce a modern copyrighted ghazal or imitate a poet's distinctive style; instead make a one-${duration}-minute factual script about the poet/work, or an original poem with a distinct voice, and explain the limitation briefly if needed.
 - News: only report current facts supported by dated sources; do not infer from headlines.
-Write in natural Urdu script, suitable for spoken narration, with a strong hook and a satisfying ending. No headings, source list, hashtags, fake dialogue, invented statistics, unsupported dates or claims. Source links are shown separately by the page. If the evidence is insufficient, return a concise Urdu explanation asking for a more specific search instead of fabricating.`;
+Write in natural Urdu script, suitable for spoken narration, with a strong hook, connected paragraphs, a meaningful middle and a satisfying ending. The length requirement is mandatory: produce at least ${Math.max(95,duration*100)} whitespace-separated Urdu words and aim for ${duration*115}-${duration*145} words. Never return an outline, summary, a few sentences, or an explanation in place of the requested script. Expand with relevant verified context and clear explanations, not repetition or filler. No headings, source list, hashtags, fake dialogue, invented statistics, unsupported dates or claims. Source links are shown separately by the page. If evidence is insufficient for the requested subject, explain the limitation in a substantial answer and do not fabricate.`;
 }
 function parseModel(text){const s=text.indexOf('{'),e=text.lastIndexOf('}');if(s<0||e<s)throw Error('AI نے درست JSON نہیں دیا');return JSON.parse(text.slice(s,e+1));}
 function cleanJob(j,messages){
@@ -46,11 +46,11 @@ async function askGroq(messages,system){
  const headers={Authorization:'Bearer '+process.env.GROQ_API_KEY,'Content-Type':'application/json'};
  const listResponse=await fetch('https://api.groq.com/openai/v1/models',{headers,signal:AbortSignal.timeout(5000)});
  let available=[];if(listResponse.ok){const catalog=await listResponse.json();available=Array.isArray(catalog.data)?catalog.data.map(m=>m.id).filter(Boolean):[];}
- const preferred=['llama-3.1-8b-instant','llama-3.3-70b-versatile','openai/gpt-oss-120b','qwen/qwen3.8-27b'];
+ const preferred=['llama-3.3-70b-versatile','openai/gpt-oss-120b','qwen/qwen3.8-27b','llama-3.1-8b-instant'];
  const nonChat=/(embed|guard|safety|whisper|speech|tts|image|audio|transcri|moderation)/i;
  const discovered=available.filter(id=>!nonChat.test(id));const candidates=available.length?[...preferred.filter(id=>available.includes(id)),...discovered.filter(id=>!preferred.includes(id))]:preferred;
  if(!candidates.length)throw Error('Groq: کوئی چیٹ ماڈل دستیاب نہیں۔');const errors=[];
- for(const model of candidates.slice(0,3)){try{const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers,body:JSON.stringify({model,response_format:{type:'json_object'},messages:[{role:'system',content:system},...messages.map(m=>({role:m.role,content:m.content.slice(0,3000)}))]}),signal:AbortSignal.timeout(10000)});const d=await r.json();if(!r.ok)throw Error((d.error?.message||'request failed')+' (HTTP '+r.status+')');const answer=d.choices?.[0]?.message?.content||'';if(!answer)throw Error('خالی جواب');return answer;}catch(e){errors.push(model+': '+String(e.message||e).slice(0,150));}}
+ for(const model of candidates.slice(0,3)){try{const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers,body:JSON.stringify({model,response_format:{type:'json_object'},temperature:0.4,max_tokens:3000,messages:[{role:'system',content:system},...messages.map(m=>({role:m.role,content:m.content.slice(0,5000)}))]}),signal:AbortSignal.timeout(16000)});const d=await r.json();if(!r.ok)throw Error((d.error?.message||'request failed')+' (HTTP '+r.status+')');const answer=d.choices?.[0]?.message?.content||'';if(!answer)throw Error('خالی جواب');return answer;}catch(e){errors.push(model+': '+String(e.message||e).slice(0,150));}}
  throw Error('Groq ماڈل ناکام: '+errors.join(' | ').slice(0,450));
 }
 export default async function handler(req,res){
@@ -59,7 +59,31 @@ export default async function handler(req,res){
  const defaults=body.defaults&&typeof body.defaults==='object'?body.defaults:{};const enriched=messages.slice();if(enriched.length&&defaults.style)enriched[enriched.length-1]={...enriched[enriched.length-1],content:enriched[enriched.length-1].content+'\\n[Video defaults: style='+String(defaults.style).slice(0,20)+', duration='+String(defaults.duration||'2').slice(0,1)+' minutes, format='+String(defaults.format||'landscape').slice(0,12)+']'};
  if(!messages.length)return res.status(400).json({error:'پیغام خالی ہے'});if(!process.env.GEMINI_API_KEY&&!process.env.GROQ_API_KEY)return res.status(503).json({error:'Vercel میں Gemini یا Groq کی API Key موجود نہیں۔'});
  const plan=body.task==='plan',storyScript=body.task==='story_script',system=storyScript?buildStoryScriptSystem(body.story_options||{}):(plan?PLAN_SYSTEM:CHAT_SYSTEM),providers=[];if(process.env.GEMINI_API_KEY)providers.push(['Gemini',askGemini]);if(process.env.GROQ_API_KEY)providers.push(['Groq',askGroq]);
- const attempts=providers.map(async([name,call])=>{const raw=await call(enriched,system);if(!raw)throw Error(name+': خالی جواب');const data=parseModel(raw),reply=String(data.reply||'').trim().slice(0,14000);if(!reply)throw Error(name+': خالی جواب');if(storyScript){const words=reply.split(/\s+/u).filter(Boolean).length;const minutes=Math.max(1,Math.min(5,Number(body.story_options?.duration)||1));const min=Math.max(45,minutes*95),max=minutes*165;if(words<min||words>max)throw Error(name+': script length QA failed ('+words+' words; expected '+min+'-'+max+')');}return {name,data,reply};});
+ const attempts=providers.map(async([name,call])=>{
+  const minutes=Math.max(1,Math.min(5,Number(body.story_options?.duration)||1));
+  const min=Math.max(45,minutes*95),max=minutes*165;
+  let requestMessages=enriched;
+  let lastIssue='';
+  for(let pass=0;pass<(storyScript?2:1);pass++){
+   const raw=await call(requestMessages,system);
+   if(!raw)throw Error(name+': خالی جواب');
+   const data=parseModel(raw),reply=String(data.reply||'').trim().slice(0,14000);
+   if(!reply)throw Error(name+': خالی جواب');
+   if(storyScript){
+    const words=reply.split(/\\s+/u).filter(Boolean).length;
+    if(words<min||words>max){
+     lastIssue=name+': اسکرپٹ '+words+' الفاظ کی ہے؛ مطلوبہ حد '+min+'-'+max+' ہے۔';
+     if(pass===0){
+      requestMessages=[...enriched,{role:'user',content:'آپ کا پچھلا جواب '+words+' الفاظ کا تھا، جو مطلوبہ دورانیے سے بہت مختصر ہے۔ اسے نئے سرے سے مکمل اسکرپٹ کی صورت میں لکھیں۔ لازمی کم از کم '+min+' اور زیادہ سے زیادہ '+max+' الفاظ ہوں۔ صرف مکمل بولنے کے قابل اردو اسکرپٹ دیں، خلاصہ یا چند جملے نہیں۔ پہلے جواب کو صرف بڑھانے کے بجائے مربوط اور مکمل اسکرپٹ تیار کریں۔'}];
+      continue;
+     }
+     throw Error(lastIssue);
+    }
+   }
+   return {name,data,reply};
+  }
+  throw Error(lastIssue||name+': مکمل اسکرپٹ تیار نہیں ہوئی۔');
+ });
  try{const winner=await Promise.any(attempts);return res.status(200).json({reply:winner.reply,video_job:(plan||storyScript)?null:cleanJob(winner.data.video_job,messages),provider:winner.name});}
  catch(e){const reasons=Array.isArray(e.errors)?e.errors:[];return res.status(502).json({error:'Gemini اور Groq دونوں سے جواب نہیں ملا۔ '+reasons.map(x=>String(x.message||x).slice(0,350)).join(' | ').slice(0,850)});}
 }
