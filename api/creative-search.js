@@ -66,7 +66,7 @@ export default async function handler(req, res) {
         url: 'https://' + host + '/wiki/' + encodeURIComponent(String(record.title).replace(/ /g, '_')),
         content,
         license,
-        kind
+        kind: host.includes('wikisource') ? kind : 'reference'
       });
     }
   });
@@ -93,7 +93,7 @@ export default async function handler(req, res) {
         license: book.accessInfo?.viewability === 'ALL_PAGES'
           ? 'Google Books full view؛ اشاعت سے پہلے حقوق کی تصدیق کریں۔'
           : 'صرف تعارف یا محدود پیش نظارہ؛ مکمل متن کاپی رائٹ کے تابع ہو سکتا ہے۔',
-        kind
+        kind: 'reference'
       });
     }
   })();
